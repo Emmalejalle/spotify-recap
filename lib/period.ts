@@ -3,13 +3,12 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import type { Metric } from "@/lib/stats/aggregate";
+import { PERIODLESS_PAGES } from "@/lib/nav";
 import { normalizePeriod, type Period } from "@/lib/stats/range";
 import { useData } from "@/lib/store/DataProvider";
 
 type Params = Record<string, string | number | undefined | null>;
 
-/** Pages où changer de période ramène à l'accueil (elles n'ont pas de sens filtrées). */
-const PERIOD_RESETS_TO_HOME = ["/jour", "/recherche"];
 
 function setPeriod(sp: URLSearchParams, p: Period): void {
   sp.delete("y");
@@ -64,7 +63,8 @@ export function useLinks() {
       metric,
       /** Même page (mêmes paramètres), autre période. */
       withPeriod: (p: Period) => {
-        if (PERIOD_RESETS_TO_HOME.includes(pathname)) return buildHref("/", p);
+        // Sur une page indépendante de la période, choisir une période ouvre le récap.
+        if (PERIODLESS_PAGES.includes(pathname)) return buildHref("/", p);
         const sp = new URLSearchParams(search);
         setPeriod(sp, p);
         return withQuery(pathname, sp);

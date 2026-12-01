@@ -11,6 +11,7 @@ import { albumsOf, entityStats, isValidId, rankOf, streamsInRange, tracksOf } fr
 import { dayDetail, filterHistory, normalizeText, parseIsoDay } from "@/lib/stats/history";
 import { argmax, habits, weekday } from "@/lib/stats/habits";
 import { countryName, reasonEndLabel } from "@/lib/labels";
+import { yearsOverview } from "@/lib/stats/years";
 import { MIN_PLAY_MS, isPlay, isSkipped, skipReasonId } from "@/lib/stats/rules";
 
 const FILES = [
@@ -261,5 +262,43 @@ describe("habitudes", () => {
     expect(countryName("")).toBe("Inconnu");
     expect(reasonEndLabel("fwdbtn")).toBe("Passé (bouton suivant)");
     expect(reasonEndLabel("nouvelle-raison")).toBe("nouvelle-raison");
+  });
+});
+
+describe("années", () => {
+  it("résume chaque année", () => {
+    const { years } = yearsOverview(ix);
+    expect(years.map((y) => y.year)).toEqual([2023, 2024]);
+    const [y23, y24] = years;
+    expect(y23).toMatchObject({ plays: 1, totalMs: 215_000, distinctTracks: 1, newTracks: 1, topTrack: { id: 0, plays: 1 } });
+    expect(y23.partialFrom).toBe(parseIsoDay("2023-12-31")); // les données commencent le 31/12
+    expect(y24.plays).toBe(4); // Orchidée ×2, Minuit Pile, Serre Chaude (Aube < 30 s)
+    expect(y24.topArtist).toEqual({ id: 1, plays: 3 }); // Nova Orchid
+    expect(y24.topTrack).toEqual({ id: 2, plays: 2 }); // Orchidée
+    expect(y24.topAlbum).toEqual({ id: 1, plays: 3 }); // Serre Chaude
+    expect(y24.newTracks).toBe(2);
+    expect(y24.partialTo).toBe(parseIsoDay("2024-08-01"));
+  });
+
+  it("donne le n°1 de chaque mois, du plus récent au plus ancien", () => {
+    const { months } = yearsOverview(ix);
+    expect(months.map((m) => `${m.year}-${m.month}`)).toEqual([
+      "2024-8", "2024-7", "2024-5", "2024-4", "2024-3", "2024-1", "2023-12",
+    ]);
+    expect(months[4]).toMatchObject({ plays: 2, topTrack: { id: 2, plays: 2 }, topArtist: { id: 1, plays: 2 } });
+    expect(months[2]).toMatchObject({ plays: 0, topTrack: null }); // mai : seulement un épisode
+  });
+
+  it("n'affiche comme fidèles que les artistes assez écoutés", () => {
+    expect(yearsOverview(ix).loyal).toEqual([]); // moins de 20 écoutes chacun dans le jeu fictif
+  });
+
+  it("classe les fidèles par nombre d'années, puis par écoutes", () => {
+    const loyal = yearsOverview(ix, 1).loyal;
+    // Les Lumières Bleues : 2023 et 2024 ; Nova Orchid : 2024 seulement (mais 3 écoutes)
+    expect(loyal).toEqual([
+      { artist: 0, present: [true, true], yearsCount: 2, plays: 2 },
+      { artist: 1, present: [false, true], yearsCount: 1, plays: 3 },
+    ]);
   });
 });
