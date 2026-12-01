@@ -71,6 +71,8 @@ describe("platform", () => {
     expect(g("Windows 10 (10.0.19045; x64; AppX)")).toBe("Windows");
     expect(g("Android OS 14 API 34 (Fictif, FX-1)")).toBe("Android");
     expect(g("web_player windows 10;chrome 120.0.0.0;desktop")).toBe("Web");
+    expect(g("web_player linux;firefox")).toBe("Web");
+    expect(g("webOS TV 6.0")).toBe("TV");
     expect(g("Partner sonos_fictif")).toBe("Enceinte");
     expect(g("Partner amazon_salmon Amazon;Echo Dot")).toBe("Enceinte");
     expect(g("Partner google_cast_tv fictif")).toBe("TV");
