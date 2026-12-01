@@ -1,0 +1,107 @@
+# Spotify Recap
+
+Un tableau de bord complet de ton historique d’écoute Spotify, façon « Wrapped », mais sur **toutes** tes années et pour n’importe quelle période.
+
+Tu déposes l’export de tes données Spotify, l’appli calcule tout **dans ton navigateur** : rien n’est envoyé nulle part.
+
+> Projet open source **non affilié à Spotify**. « Spotify » est une marque de Spotify AB.
+
+## Ce que fait l’appli
+
+- **Récap** de la période choisie (tout l’historique, une année ou un mois) : temps d’écoute, nombre d’écoutes, titres et artistes différents, découvertes, moyenne par jour, jour record, titre écouté en boucle. Graphiques par année et par mois, calendrier jour par jour, tops artistes / titres / albums.
+- **Tops** titres, artistes et albums, triés par nombre d’écoutes ou par temps d’écoute.
+- **Pages détail** artiste, titre et album : première et dernière écoute, record en un jour, historique mois par mois, lien « Ouvrir dans Spotify ».
+- **Historique** complet, groupé par jour, avec filtre texte et filtres « ≥ 30 s » / « titres passés ».
+- **Page jour** : tout ce que tu as écouté un jour donné, heure par heure.
+- **Habitudes** : heatmap jour × heure, heure et jour préférés, plus longue série de jours, titres passés, lecture aléatoire, hors ligne, appareils, pays, raisons de début et de fin de lecture.
+- **Années & évolution** : une carte par année, ton n°1 de chaque mois, tes artistes « fidèles ».
+- **Podcasts** et **recherche globale**.
+
+La période choisie est gardée dans l’URL : tu peux mettre une page en favori ou partager un lien (le lien seul ne contient aucune donnée).
+
+## Récupérer ton export Spotify
+
+1. Connecte-toi sur [spotify.com](https://www.spotify.com/account/privacy/) et ouvre **Compte › Confidentialité** (« Données personnelles »).
+2. Coche **Extended streaming history** puis clique sur **Demander les données**.
+3. Confirme la demande depuis l’e-mail que Spotify t’envoie.
+4. Attends l’e-mail « tes données sont prêtes » : **jusqu’à 30 jours** (souvent quelques jours).
+5. Télécharge **`my_spotify_data.zip`** et dépose-le tel quel dans l’appli, sans le décompresser.
+
+Tu peux aussi déposer directement les fichiers `Streaming_History_Audio_*.json` (et `Streaming_History_Video_*.json`) qu’il contient.
+
+**Export « Account data » simple** : les fichiers `StreamingHistory_music_*.json` / `StreamingHistory_podcast_*.json` sont acceptés, en mode limité. Ils ne couvrent que la dernière année et ne contiennent ni albums, ni appareils, ni raisons de lecture.
+
+## Confidentialité
+
+- **Tout est calculé dans ton navigateur.** L’appli est un site 100 % statique : il n’y a pas de serveur qui pourrait recevoir tes données.
+- **Aucun analytics**, aucun cookie de suivi, aucun appel à l’API Spotify, aucune police ou ressource chargée depuis un autre site.
+- **Les adresses IP** présentes dans l’export ne sont jamais lues : elles sont écartées dès le parsing, avec le nom d’utilisateur. Elles ne sont ni stockées, ni affichées.
+- **Recherche** : le texte tapé est gardé après le `#` de l’URL (`/recherche#q=…`), une partie que le navigateur n’envoie jamais au serveur. Il n’apparaît donc pas dans les logs de l’hébergeur.
+- **Stockage local** : une version compacte des écoutes est gardée dans l’IndexedDB de ton navigateur, pour ne pas avoir à redéposer le fichier à chaque visite. Le bouton **« Supprimer mes données »** l’efface.
+
+## Règles de calcul
+
+| Notion | Règle |
+| --- | --- |
+| Écoute | un stream d’au moins **30 secondes** (règle de Spotify) |
+| Temps d’écoute | somme de **tous** les `ms_played`, même les streams courts |
+| Titre passé | `reason_end` = `fwdbtn` (bouton « suivant ») |
+| Dates | `ts` est en UTC et marque la **fin** de l’écoute ; converti dans le fuseau de ton navigateur |
+| Découverte | titre ou artiste dont la **première écoute** (≥ 30 s) tombe dans la période |
+| Appareils | regroupés en iPhone, Mac, Windows, Android, Web, Enceinte, TV, Autre |
+
+## Lancer en local
+
+Prérequis : Node.js 20 ou plus.
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+Autres commandes :
+
+```bash
+npm test             # tests unitaires (Vitest)
+npm run typecheck    # vérification TypeScript
+npm run build        # export statique dans out/
+npm run preview      # sert out/ localement
+npm run fake-data    # génère fake_spotify_data.zip (200 000 écoutes fictives) pour tester
+```
+
+`npm run fake-data -- 50000 mon_test.zip` choisit le nombre d’écoutes et le fichier de sortie.
+
+⚠️ Ne commite jamais de vraies données : le `.gitignore` exclut les `*.zip` et les `Streaming_History*.json` / `StreamingHistory*.json`. Seul le petit jeu **fictif** de `tests/fixtures/` est versionné.
+
+## Déployer sur Vercel
+
+L’appli est exportée en site statique (`output: "export"`), aucune configuration serveur n’est nécessaire.
+
+1. Pousse le dépôt sur GitHub.
+2. Sur [vercel.com](https://vercel.com/new), importe le dépôt : Vercel détecte Next.js automatiquement.
+3. Garde les réglages par défaut (`npm run build`) et déploie.
+
+Ou en ligne de commande : `npx vercel` puis `npx vercel --prod`.
+
+Le dossier `out/` peut aussi être servi par n’importe quel hébergeur de fichiers statiques (GitHub Pages, Netlify, un simple serveur web…).
+
+## Sous le capot
+
+- **Next.js** (App Router, export statique) + **TypeScript** + **Tailwind CSS v4**. Toutes les couleurs sont des variables définies via `@theme inline` dans `app/globals.css`.
+- **JSZip** dans un **Web Worker** pour décompresser et parser sans bloquer l’interface, **idb-keyval** pour IndexedDB.
+- Graphiques en **SVG** maison, sans bibliothèque de charts.
+- Les écoutes sont normalisées en **tableaux typés** triés par date (tables d’artistes, d’albums et de titres indexées). Une période se retrouve par dichotomie, chaque agrégation se fait en un seul passage et est mise en cache par période. L’appli reste fluide sur ~200 000 écoutes.
+
+```
+app/          pages (accueil, tops, détail, historique, jour, habitudes, années, podcasts, recherche)
+components/   interface (layout, graphiques, listes, cartes)
+lib/parse/    worker d’import, détection des fichiers, normalisation
+lib/stats/    agrégations pures et testées
+lib/store/    persistance IndexedDB et contexte React
+tests/        tests Vitest + jeu de données fictif
+scripts/      générateur de faux export
+```
+
+## Licence
+
+[MIT](LICENSE)
