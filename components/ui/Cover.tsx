@@ -10,6 +10,7 @@ export function coverIndex(name: string): number {
 export function initials(name: string): string {
   if (/^\d{4}$/.test(name)) return `’${name.slice(2)}`;
   if (name === "Tout") return "♫";
+  if (/^\d{1,2}$/.test(name)) return name; // jour du mois
   const words = name
     .replace(/[^\p{L}\p{N} ]/gu, "")
     .trim()

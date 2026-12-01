@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { periodLabel } from "@/lib/format";
-import { isActive, NAV } from "@/lib/nav";
+import { isActive, NAV, normalizePath, PERIODLESS_PAGES } from "@/lib/nav";
 import { useLinks } from "@/lib/period";
 import { Icon, Logo } from "./icons";
 import { PeriodChips } from "./PeriodChips";
@@ -25,9 +25,11 @@ export function TopBar() {
         <button type="button" onClick={() => history.forward()} className={`${circle} hidden md:grid`} title="Suivant">
           <Icon name="forward" className="size-4" />
         </button>
-        <p className="ml-auto truncate font-bold text-muted">
-          Période : <b className="text-text">{periodLabel(links.period)}</b>
-        </p>
+        {!PERIODLESS_PAGES.includes(normalizePath(pathname)) && (
+          <p className="ml-auto truncate font-bold text-muted">
+            Période : <b className="text-text">{periodLabel(links.period)}</b>
+          </p>
+        )}
       </div>
 
       {/* Navigation mobile : remplace la sidebar */}

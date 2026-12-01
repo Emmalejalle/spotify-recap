@@ -8,6 +8,7 @@ import { buildIndex, type StatsIndex } from "@/lib/stats/derive";
 import { daysInPeriod, lowerBound, normalizePeriod, rangeOf } from "@/lib/stats/range";
 import { discoveries, lastTrackStream, recap } from "@/lib/stats/recap";
 import { albumsOf, entityStats, isValidId, rankOf, streamsInRange, tracksOf } from "@/lib/stats/entity";
+import { dayDetail, filterHistory, normalizeText, parseIsoDay } from "@/lib/stats/history";
 import { MIN_PLAY_MS, isPlay, isSkipped, skipReasonId } from "@/lib/stats/rules";
 
 const FILES = [
@@ -170,5 +171,48 @@ describe("pages détail", () => {
     expect(isValidId(ix, "track", 4)).toBe(false);
     expect(isValidId(ix, "artist", NaN)).toBe(false);
     expect(isValidId(ix, "album", -1)).toBe(false);
+  });
+});
+
+describe("historique et page jour", () => {
+  const none = { q: "", playsOnly: false, skippedOnly: false };
+
+  it("normalise le texte (casse, accents)", () => {
+    expect(normalizeText("  Les LUMIÈRES   bleues ")).toBe("les lumieres bleues");
+  });
+
+  it("liste du plus récent au plus ancien et filtre", () => {
+    expect(Array.from(filterHistory(ix, 0, ix.n, none))).toEqual([7, 6, 5, 4, 3, 2, 1, 0]);
+    expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, playsOnly: true }))).toEqual([7, 6, 5, 4, 3, 2, 0]);
+    expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, skippedOnly: true }))).toEqual([7, 1]);
+    // texte : titre, artiste ou album, sans accents ; podcasts compris
+    expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, q: "lumieres" }))).toEqual([6, 1, 0]);
+    expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, q: "SERRE" }))).toEqual([7, 3, 2]);
+    expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, q: "imaginaire" }))).toEqual([5, 4]);
+    expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, q: "minuit", skippedOnly: true }))).toEqual([]);
+    // période
+    const [lo, hi] = rangeOf(ix, { y: 2024, m: 3 });
+    expect(Array.from(filterHistory(ix, lo, hi, none))).toEqual([3, 2]);
+  });
+
+  it("parse les dates d'URL", () => {
+    expect(parseIsoDay("2024-03-31")).toBe(Date.UTC(2024, 2, 31) / 86_400_000);
+    expect(parseIsoDay("2024-02-31")).toBeNull();
+    expect(parseIsoDay("hier")).toBeNull();
+    expect(parseIsoDay(null)).toBeNull();
+  });
+
+  it("détaille une journée : heures, artistes, jours voisins", () => {
+    const r = dayDetail(ix, parseIsoDay("2024-03-31")!);
+    expect([r.lo, r.hi]).toEqual([2, 4]);
+    expect(r.hourMs[1]).toBe(180_500); // 01:30 (avant le changement d'heure)
+    expect(r.hourMs[3]).toBe(30_000); // 03:30 (après)
+    expect(Array.from(r.artists)).toEqual([1]);
+    expect(r.prevDay).toBe(parseIsoDay("2024-01-01"));
+    expect(r.nextDay).toBe(parseIsoDay("2024-04-02"));
+    const empty = dayDetail(ix, parseIsoDay("2024-02-10")!);
+    expect(empty.hi - empty.lo).toBe(0);
+    expect(dayDetail(ix, parseIsoDay("2023-12-31")!).prevDay).toBeNull();
+    expect(dayDetail(ix, parseIsoDay("2024-08-01")!).nextDay).toBeNull();
   });
 });

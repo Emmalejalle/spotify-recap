@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MOIS_COURT } from "@/lib/format";
+import { normalizePath, PERIODLESS_PAGES } from "@/lib/nav";
 import { useLinks } from "@/lib/period";
 import { useData } from "@/lib/store/DataProvider";
 
-/** Pages qui ne dépendent pas de la période : pas de chips. */
-const NO_CHIPS = ["/jour", "/recherche", "/annees"];
 
 const chip = (on: boolean, small = false) =>
   `shrink-0 whitespace-nowrap rounded-full font-semibold ${small ? "px-3 py-1 text-xs" : "px-3.5 py-1.5 text-[13px]"} ${
@@ -16,10 +15,10 @@ const chip = (on: boolean, small = false) =>
 
 /** Filtre global de période : Tout / année / mois. Stocké dans l'URL (?y=&m=). */
 export function PeriodChips() {
-  const pathname = (usePathname() ?? "/").replace(/(.)\/$/, "$1");
+  const pathname = normalizePath(usePathname());
   const { index: ix } = useData();
   const { period, withPeriod } = useLinks();
-  if (!ix || NO_CHIPS.includes(pathname)) return null;
+  if (!ix || PERIODLESS_PAGES.includes(pathname)) return null;
   const months = period.y ? ix.monthsByYear.get(period.y) : undefined;
 
   return (

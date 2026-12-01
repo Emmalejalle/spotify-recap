@@ -10,13 +10,19 @@ export interface NavItem {
 
 /** Entrées de navigation (complétées au fil des étapes). */
 export const NAV: NavItem[] = [
-  { href: "/", label: "Accueil", icon: "home", also: ["/jour"] },
+  { href: "/", label: "Accueil", icon: "home" },
   { href: "/top/titres", label: "Titres", icon: "tracks", also: ["/titre"] },
   { href: "/top/artistes", label: "Artistes", icon: "artists", also: ["/artiste"] },
   { href: "/top/albums", label: "Albums", icon: "albums", also: ["/album"] },
+  { href: "/historique", label: "Historique", icon: "history", also: ["/jour"] },
 ];
 
 export function isActive(item: NavItem, pathname: string): boolean {
   const p = pathname.replace(/\/$/, "") || "/";
   return p === item.href || (item.also ?? []).includes(p);
 }
+
+/** Pages indépendantes de la période : ni chips ni libellé de période. */
+export const PERIODLESS_PAGES = ["/jour", "/recherche", "/annees"];
+
+export const normalizePath = (pathname: string | null): string => (pathname ?? "/").replace(/(.)\/$/, "$1");
