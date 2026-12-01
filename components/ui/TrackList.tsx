@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { AppLink } from "@/components/ui/AppLink";
+import { useNavigate } from "@/lib/hashState";
 import type { ReactNode } from "react";
 import { fmtDuration, nf } from "@/lib/format";
 import { useLinks } from "@/lib/period";
@@ -33,9 +33,9 @@ export function ListHead({
   const col = (m: Metric, label: string, title: string, mobile: boolean) => {
     const cls = `${sortCls(m)} ${mobile ? "" : "hidden md:block"}`;
     return sortable ? (
-      <Link href={withMetric(m)} scroll={false} title={title} className={cls}>
+      <AppLink href={withMetric(m)} scroll={false} title={title} className={cls}>
         {label}
-      </Link>
+      </AppLink>
     ) : (
       <span className={cls}>{label}</span>
     );
@@ -66,16 +66,16 @@ interface RowProps {
 
 /** Ligne cliquable ; les liens internes (artiste, album) restent cliquables séparément. */
 export function ListRow({ href, rank, cover, title, subtitle, third, plays, ms }: RowProps) {
-  const router = useRouter();
+  const nav = useNavigate();
   const { metric } = useLinks();
   return (
     <div
       role="link"
       tabIndex={0}
       onClick={(e) => {
-        if (!(e.target as HTMLElement).closest("a")) router.push(href);
+        if (!(e.target as HTMLElement).closest("a")) nav(href);
       }}
-      onKeyDown={(e) => e.key === "Enter" && router.push(href)}
+      onKeyDown={(e) => e.key === "Enter" && nav(href)}
       className={`${LIST_GRID} min-h-14 cursor-pointer items-center rounded-[5px] py-1.5 hover:bg-hover focus-visible:bg-hover focus-visible:outline-none`}
     >
       <span className="text-right text-[15px] text-muted tabular-nums">{rank}</span>
@@ -129,15 +129,15 @@ export function TrackList({
         cover={<Cover name={album.name || t.name} className="size-[42px] text-[13px]" />}
         title={t.name}
         subtitle={
-          <Link href={links.artist(t.artist)} className={subLink}>
+          <AppLink href={links.artist(t.artist)} className={subLink}>
             {ds.artists[t.artist]}
-          </Link>
+          </AppLink>
         }
         third={
           album.name ? (
-            <Link href={links.album(t.album)} className={subLink}>
+            <AppLink href={links.album(t.album)} className={subLink}>
               {album.name}
-            </Link>
+            </AppLink>
           ) : null
         }
         plays={plays[k]}
@@ -215,9 +215,9 @@ export function AlbumList({
             cover={<Cover name={album.name} className="size-[42px] text-[13px]" />}
             title={album.name}
             subtitle={
-              <Link href={links.artist(album.artist)} className={subLink}>
+              <AppLink href={links.artist(album.artist)} className={subLink}>
                 {ds.artists[album.artist]}
-              </Link>
+              </AppLink>
             }
             plays={plays[b]}
             ms={ms[b]}

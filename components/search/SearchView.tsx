@@ -6,12 +6,12 @@ import { TrackList } from "@/components/ui/TrackList";
 import { fmtDuration, plural } from "@/lib/format";
 import { useLinks } from "@/lib/period";
 import { aggregate } from "@/lib/stats/aggregate";
-import { useSearchQuery } from "@/lib/searchQuery";
+import { useHashParams } from "@/lib/hashState";
 import { globalSearch } from "@/lib/stats/search";
 import { useData } from "@/lib/store/DataProvider";
 
 export function SearchView() {
-  const q = useSearchQuery().trim();
+  const q = useHashParams().get("q")?.trim() ?? "";
   const { dataset: ds, index: ix } = useData();
   const links = useLinks();
   if (!ds || !ix) return null;

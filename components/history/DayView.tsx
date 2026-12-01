@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { AppLink } from "@/components/ui/AppLink";
+import { useHashParams } from "@/lib/hashState";
 import { BarChart } from "@/components/charts/BarChart";
 import { HBarList } from "@/components/charts/HBarList";
 import { DetailHero } from "@/components/ui/DetailHero";
@@ -16,7 +16,7 @@ import { useData } from "@/lib/store/DataProvider";
 const chip = "rounded-full bg-elev px-3 py-1 text-xs font-semibold hover:bg-hover";
 
 export function DayView() {
-  const sp = useSearchParams();
+  const sp = useHashParams();
   const { dataset: ds, index: ix } = useData();
   const links = useLinks();
   if (!ds || !ix) return null;
@@ -30,21 +30,21 @@ export function DayView() {
   const nav = (
     <div className="mb-1.5 flex flex-wrap gap-2">
       {r.prevDay !== null && (
-        <Link href={links.day(dayToIso(r.prevDay))} className={chip} title={fmtDay(r.prevDay, true)}>
+        <AppLink href={links.day(dayToIso(r.prevDay))} className={chip} title={fmtDay(r.prevDay, true)}>
           ← Jour d’écoute précédent
-        </Link>
+        </AppLink>
       )}
       {r.nextDay !== null && (
-        <Link href={links.day(dayToIso(r.nextDay))} className={chip} title={fmtDay(r.nextDay, true)}>
+        <AppLink href={links.day(dayToIso(r.nextDay))} className={chip} title={fmtDay(r.nextDay, true)}>
           Jour d’écoute suivant →
-        </Link>
+        </AppLink>
       )}
-      <Link
+      <AppLink
         href={links.withPeriod({ y: date.getUTCFullYear(), m: date.getUTCMonth() + 1 })}
         className={chip}
       >
         Voir le mois
-      </Link>
+      </AppLink>
     </div>
   );
 
@@ -61,9 +61,9 @@ export function DayView() {
               {top !== undefined && (
                 <>
                   {" · surtout "}
-                  <Link href={links.artist(top)} className="font-bold hover:underline">
+                  <AppLink href={links.artist(top)} className="font-bold hover:underline">
                     {ds.artists[top]}
-                  </Link>
+                  </AppLink>
                 </>
               )}
             </>

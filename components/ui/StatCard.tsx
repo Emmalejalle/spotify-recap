@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 import type { ReactNode } from "react";
 
 interface Props {
@@ -24,9 +24,9 @@ export function StatCard({ label, value, sub, href }: Props) {
   );
   const cls = "block min-w-0 rounded-panel bg-card px-[18px] py-4";
   return href ? (
-    <Link href={href} className={`${cls} transition-colors hover:bg-hover`}>
+    <AppLink href={href} className={`${cls} transition-colors hover:bg-hover`}>
       {body}
-    </Link>
+    </AppLink>
   ) : (
     <div className={cls}>{body}</div>
   );

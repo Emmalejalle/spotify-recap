@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 import { usePathname } from "next/navigation";
 import { MOIS_COURT } from "@/lib/format";
 import { normalizePath, PERIODLESS_PAGES } from "@/lib/nav";
@@ -13,7 +13,7 @@ const chip = (on: boolean, small = false) =>
     on ? "bg-text text-bg" : "bg-elev hover:bg-hover"
   }`;
 
-/** Filtre global de période : Tout / année / mois. Stocké dans l'URL (?y=&m=). */
+/** Filtre global de période : Tout / année / mois. Stocké dans le fragment d'URL (#y=…&m=…). */
 export function PeriodChips() {
   const pathname = normalizePath(usePathname());
   const { index: ix } = useData();
@@ -24,30 +24,30 @@ export function PeriodChips() {
   return (
     <div className="flex flex-col gap-1 px-4 pb-2.5 md:px-6">
       <div className="no-scrollbar flex gap-2 overflow-x-auto md:flex-wrap">
-        <Link href={withPeriod({ y: 0, m: 0 })} className={chip(!period.y)}>
+        <AppLink href={withPeriod({ y: 0, m: 0 })} className={chip(!period.y)}>
           Tout
-        </Link>
+        </AppLink>
         {ix.years.map((y) => (
-          <Link key={y} href={withPeriod({ y, m: 0 })} className={chip(period.y === y)}>
+          <AppLink key={y} href={withPeriod({ y, m: 0 })} className={chip(period.y === y)}>
             {y}
-          </Link>
+          </AppLink>
         ))}
       </div>
       {months && (
         <div className="no-scrollbar flex gap-2 overflow-x-auto pt-1 md:flex-wrap">
-          <Link href={withPeriod({ y: period.y, m: 0 })} className={chip(!period.m, true)}>
+          <AppLink href={withPeriod({ y: period.y, m: 0 })} className={chip(!period.m, true)}>
             Toute l’année
-          </Link>
+          </AppLink>
           {MOIS_COURT.map((label, i) =>
             months.has(i + 1) ? (
-              <Link
+              <AppLink
                 key={i}
                 href={withPeriod({ y: period.y, m: i + 1 })}
                
                 className={chip(period.m === i + 1, true)}
               >
                 {label}
-              </Link>
+              </AppLink>
             ) : null,
           )}
         </div>

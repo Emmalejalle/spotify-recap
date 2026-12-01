@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { AppLink } from "@/components/ui/AppLink";
+import { useNavigate } from "@/lib/hashState";
 import type { ReactNode } from "react";
 import { fmtClock, fmtDate, fmtTime } from "@/lib/format";
 import { FLAG } from "@/lib/parse/types";
@@ -34,7 +34,7 @@ const subLink = "hover:text-text hover:underline";
 export function PlayList({ indices, withDate }: { indices: ArrayLike<number>; withDate?: boolean }) {
   const { dataset: ds, index: ix } = useData();
   const links = useLinks();
-  const router = useRouter();
+  const nav = useNavigate();
   if (!ds || !ix) return null;
   const skipId = skipReasonId(ds);
 
@@ -78,16 +78,16 @@ export function PlayList({ indices, withDate }: { indices: ArrayLike<number>; wi
       cover = <Cover name={album.name || t.name} className="size-10 text-xs" />;
       title = t.name;
       subtitle = (
-        <Link href={links.artist(t.artist)} className={subLink}>
+        <AppLink href={links.artist(t.artist)} className={subLink}>
           {ds.artists[t.artist]}
-        </Link>
+        </AppLink>
       );
       third = (
         <>
           {album.name && (
-            <Link href={links.album(t.album)} className={subLink}>
+            <AppLink href={links.album(t.album)} className={subLink}>
               {album.name}
-            </Link>
+            </AppLink>
           )}
           {badges}
         </>
@@ -106,9 +106,9 @@ export function PlayList({ indices, withDate }: { indices: ArrayLike<number>; wi
         role="link"
         tabIndex={0}
         onClick={(ev) => {
-          if (!(ev.target as HTMLElement).closest("a")) router.push(href);
+          if (!(ev.target as HTMLElement).closest("a")) nav(href);
         }}
-        onKeyDown={(ev) => ev.key === "Enter" && router.push(href)}
+        onKeyDown={(ev) => ev.key === "Enter" && nav(href)}
         className={`${GRID} min-h-14 cursor-pointer items-center rounded-[5px] py-1.5 hover:bg-hover focus-visible:bg-hover focus-visible:outline-none`}
       >
         {when}

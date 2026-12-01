@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="fr">
       <body>
         <DataProvider>
-          {/* useSearchParams (période dans l'URL) exige une frontière Suspense en export statique */}
+          {/* Frontière Suspense pour les hooks de navigation de Next en export statique */}
           <Suspense fallback={<p className="p-10 text-center text-muted">Chargement…</p>}>
             <AppShell>{children}</AppShell>
           </Suspense>

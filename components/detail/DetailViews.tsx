@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { AppLink } from "@/components/ui/AppLink";
+import { useHashParams } from "@/lib/hashState";
 import { DetailHero, OpenInSpotify } from "@/components/ui/DetailHero";
 import { CardGrid, MediaCard } from "@/components/ui/MediaCard";
 import { MetricChips } from "@/components/ui/MetricChips";
@@ -37,9 +37,9 @@ const NOT_FOUND: Record<DetailKind, string> = {
 
 const link = "font-bold hover:underline";
 
-/** Lit ?id= et prépare les données communes aux pages détail. */
+/** Lit #id= et prépare les données communes aux pages détail. */
 function useDetail(kind: DetailKind) {
-  const sp = useSearchParams();
+  const sp = useHashParams();
   const { dataset: ds, index: ix } = useData();
   const links = useLinks();
   const raw = sp?.get("id");
@@ -177,15 +177,15 @@ export function TrackView() {
         coverName={album.name || t.name}
         meta={
           <>
-            <Link href={links.artist(t.artist)} className={link}>
+            <AppLink href={links.artist(t.artist)} className={link}>
               {ds.artists[t.artist]}
-            </Link>
+            </AppLink>
             {album.name && (
               <>
                 {" · "}
-                <Link href={links.album(t.album)} className={link}>
+                <AppLink href={links.album(t.album)} className={link}>
                   {album.name}
-                </Link>
+                </AppLink>
               </>
             )}
             {rank > 0 && ` · #${rank} de tes titres ${phrase}`}
@@ -232,9 +232,9 @@ export function AlbumView() {
         coverName={name}
         meta={
           <>
-            <Link href={links.artist(album.artist)} className={link}>
+            <AppLink href={links.artist(album.artist)} className={link}>
               {ds.artists[album.artist]}
-            </Link>
+            </AppLink>
             {` · ${plural(A.albumPlays[b], "écoute", "écoutes")} · ${fmtDuration(A.albumMs[b])} ${phrase}`}
           </>
         }
@@ -265,9 +265,9 @@ function NoPlays({ d, what }: { d: Detail; what: string }) {
     <p className="mt-2.5 text-[13px] text-muted">
       Pas d’écoute {what} {d.phrase}.{" "}
       {d.links.period.y > 0 && (
-        <Link href={d.links.withPeriod({ y: 0, m: 0 })} className="font-bold text-text hover:underline">
+        <AppLink href={d.links.withPeriod({ y: 0, m: 0 })} className="font-bold text-text hover:underline">
           Voir tout l’historique
-        </Link>
+        </AppLink>
       )}
     </p>
   );

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 
 export interface HBarItem {
   label: string;
@@ -30,9 +30,9 @@ export function HBarList({ items }: { items: HBarItem[] }) {
         return (
           <li key={x.label}>
             {x.href ? (
-              <Link href={x.href} className={`${cls} rounded hover:text-accent`}>
+              <AppLink href={x.href} className={`${cls} rounded hover:text-accent`}>
                 {row}
-              </Link>
+              </AppLink>
             ) : (
               <div className={cls}>{row}</div>
             )}

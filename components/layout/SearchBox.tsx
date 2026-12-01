@@ -1,9 +1,10 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { useNavigate } from "@/lib/hashState";
 import { useEffect, useState } from "react";
 import { normalizePath } from "@/lib/nav";
-import { readSearchQuery, replaceSearchQuery, SEARCH_PATH, searchHref } from "@/lib/searchQuery";
+import { readSearchQuery, SEARCH_PATH, searchHref } from "@/lib/searchQuery";
 
 /**
  * Champ de recherche globale : met à jour /recherche#q=… pendant la frappe.
@@ -11,6 +12,7 @@ import { readSearchQuery, replaceSearchQuery, SEARCH_PATH, searchHref } from "@/
  */
 export function SearchBox({ className = "" }: { className?: string }) {
   const router = useRouter();
+  const nav = useNavigate();
   const onSearch = normalizePath(usePathname()) === SEARCH_PATH;
   const [value, setValue] = useState("");
 
@@ -25,7 +27,11 @@ export function SearchBox({ className = "" }: { className?: string }) {
     if (!onSearch) return;
     const sync = () => setValue(readSearchQuery());
     window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
+    };
   }, [onSearch]);
 
   // Frappe : on n'envoie que si le texte diffère de la requête déjà dans l'URL.
@@ -36,13 +42,13 @@ export function SearchBox({ className = "" }: { className?: string }) {
         if (q === readSearchQuery()) return;
         if (!q) router.back();
         // Sur la page de recherche, on remplace l'entrée d'historique au lieu d'en empiler une par lettre.
-        else replaceSearchQuery(q);
+        else nav(searchHref(q), { replace: true, scroll: false });
       } else if (q) {
-        router.push(searchHref(q));
+        nav(searchHref(q));
       }
     }, 200);
     return () => clearTimeout(t);
-  }, [value, onSearch, router]);
+  }, [value, onSearch, router, nav]);
 
   return (
     <label

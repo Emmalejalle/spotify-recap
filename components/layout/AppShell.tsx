@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ImportScreen } from "@/components/import/ImportScreen";
+import { HashSync } from "@/lib/hashState";
 import { useData } from "@/lib/store/DataProvider";
 import { Footer } from "./Footer";
 import { PlayerBar } from "./PlayerBar";
@@ -32,12 +33,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <a
-        href="#contenu"
+      <HashSync />
+      {/* Bouton et non lien « #contenu » : le fragment d'URL porte les paramètres de l'appli. */}
+      <button
+        type="button"
+        onClick={() => document.getElementById("contenu")?.focus()}
         className="sr-only z-50 rounded-full bg-accent px-4 py-2 font-bold text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Aller au contenu
-      </a>
+      </button>
       <div className="flex gap-2 pb-16 md:p-2 md:pb-[92px]">
         <Sidebar />
         <main className="min-h-[calc(100dvh-64px)] min-w-0 flex-1 bg-panel md:min-h-[calc(100dvh-100px)] md:rounded-panel">

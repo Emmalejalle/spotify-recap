@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 import type { ReactNode } from "react";
 
 interface Props {
@@ -16,9 +16,9 @@ export function Section({ title, sub, moreHref, moreLabel = "Tout afficher", chi
         <h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>
         {sub && <span className="text-[13px] text-muted">{sub}</span>}
         {moreHref && (
-          <Link href={moreHref} className="ml-auto text-[13px] font-bold text-muted hover:text-text hover:underline">
+          <AppLink href={moreHref} className="ml-auto text-[13px] font-bold text-muted hover:text-text hover:underline">
             {moreLabel}
-          </Link>
+          </AppLink>
         )}
       </div>
       {children}

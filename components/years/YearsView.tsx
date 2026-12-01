@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { AppLink } from "@/components/ui/AppLink";
+import { useNavigate } from "@/lib/hashState";
 import { coverIndex } from "@/components/ui/Cover";
 import { COVER_GRADIENTS } from "@/components/ui/coverPalette";
 import { Section } from "@/components/ui/Section";
@@ -16,7 +16,7 @@ const td = "max-w-[280px] truncate border-b border-elev px-2.5 py-2";
 export function YearsView() {
   const { dataset: ds, index: ix } = useData();
   const links = useLinks();
-  const router = useRouter();
+  const nav = useNavigate();
   if (!ds || !ix) return null;
   const { years, months, loyal } = yearsOverview(ix);
   const home = (y: number, m = 0) => buildHref("/", { y, m });
@@ -50,7 +50,7 @@ export function YearsView() {
                 <tr
                   key={`${m.year}-${m.month}`}
                   onClick={(e) => {
-                    if (!(e.target as HTMLElement).closest("a")) router.push(home(m.year, m.month));
+                    if (!(e.target as HTMLElement).closest("a")) nav(home(m.year, m.month));
                   }}
                   className="cursor-pointer hover:bg-hover"
                 >
@@ -63,9 +63,9 @@ export function YearsView() {
                   <td className={td}>
                     {m.topArtist && (
                       <>
-                        <Link href={links.artist(m.topArtist.id)} className="hover:underline">
+                        <AppLink href={links.artist(m.topArtist.id)} className="hover:underline">
                           {ds.artists[m.topArtist.id]}
-                        </Link>{" "}
+                        </AppLink>{" "}
                         <span className="text-muted">{nf(m.topArtist.plays)}</span>
                       </>
                     )}
@@ -73,9 +73,9 @@ export function YearsView() {
                   <td className={td}>
                     {m.topTrack && (
                       <>
-                        <Link href={links.track(m.topTrack.id)} className="hover:underline">
+                        <AppLink href={links.track(m.topTrack.id)} className="hover:underline">
                           {ds.tracks[m.topTrack.id].name}
-                        </Link>{" "}
+                        </AppLink>{" "}
                         <span className="text-muted">{nf(m.topTrack.plays)}×</span>
                       </>
                     )}
@@ -101,7 +101,7 @@ export function YearsView() {
               </thead>
               <tbody>
                 {loyal.map((l) => (
-                  <tr key={l.artist} onClick={() => router.push(links.artist(l.artist))} className="cursor-pointer hover:bg-hover">
+                  <tr key={l.artist} onClick={() => nav(links.artist(l.artist))} className="cursor-pointer hover:bg-hover">
                     <td className={td}>
                       <b>{ds.artists[l.artist]}</b>
                     </td>
@@ -147,7 +147,7 @@ function YearCardView({ y, href }: { y: YearCard; href: string }) {
   const partial = y.partialFrom !== null ? `dès le ${fmtDay(y.partialFrom)}` : y.partialTo !== null ? `jusqu’au ${fmtDay(y.partialTo)}` : null;
 
   return (
-    <Link
+    <AppLink
       href={href}
       className={`block rounded-[10px] bg-linear-150 p-5 transition-transform hover:-translate-y-0.5 ${
         COVER_GRADIENTS[coverIndex(artist + y.year)]
@@ -164,6 +164,6 @@ function YearCardView({ y, href }: { y: YearCard; href: string }) {
         ))}
       </dl>
       {partial && <p className="mt-2.5 text-[13px] text-cover-text/70">Année partielle ({partial})</p>}
-    </Link>
+    </AppLink>
   );
 }

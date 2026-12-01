@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 import { useEffect, useState, type ReactNode } from "react";
 import { Paged } from "@/components/ui/Paged";
 import { PlayList } from "@/components/ui/PlayList";
@@ -88,7 +88,7 @@ function DayGroups({ rows }: { rows: Int32Array }) {
     while (end < rows.length && ix.day[rows[end]] === day) ms += ds.ms[rows[end++]];
     groups.push(
       <section key={day}>
-        <Link
+        <AppLink
           href={links.day(dayToIso(day))}
           className="mt-5 mb-1.5 flex items-baseline gap-2.5 text-base font-extrabold hover:underline"
         >
@@ -96,7 +96,7 @@ function DayGroups({ rows }: { rows: Int32Array }) {
           <span className="text-[13px] font-medium text-muted">
             {plural(end - start, "lancement", "lancements")} · {fmtDuration(ms)}
           </span>
-        </Link>
+        </AppLink>
         <PlayList indices={rows.subarray(start, end)} />
       </section>,
     );

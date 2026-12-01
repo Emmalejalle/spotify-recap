@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 import { BasicExportNotice } from "@/components/import/BasicExportNotice";
 import { Cover, heroFrom } from "@/components/ui/Cover";
 import { CardGrid, MediaCard } from "@/components/ui/MediaCard";
@@ -61,9 +61,9 @@ export function RecapView() {
               <>
                 {" "}
                 · artiste n°1 :{" "}
-                <Link href={links.artist(topArtist)} className="font-bold hover:underline">
+                <AppLink href={links.artist(topArtist)} className="font-bold hover:underline">
                   {ds.artists[topArtist]}
-                </Link>
+                </AppLink>
               </>
             )}
           </p>

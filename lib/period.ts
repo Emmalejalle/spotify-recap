@@ -1,61 +1,34 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useMemo } from "react";
+import { useHashParams } from "@/lib/hashState";
+import { normalizePath, PERIODLESS_PAGES } from "@/lib/nav";
 import type { Metric } from "@/lib/stats/aggregate";
-import { PERIODLESS_PAGES } from "@/lib/nav";
 import { normalizePeriod, type Period } from "@/lib/stats/range";
 import { useData } from "@/lib/store/DataProvider";
+import { buildHref, hrefWith, parsePeriod, setPeriod, type Params } from "@/lib/urls";
 
-type Params = Record<string, string | number | undefined | null>;
-
-
-function setPeriod(sp: URLSearchParams, p: Period): void {
-  sp.delete("y");
-  sp.delete("m");
-  if (p.y) sp.set("y", String(p.y));
-  if (p.y && p.m) sp.set("m", String(p.m));
-}
-
-const withQuery = (path: string, sp: URLSearchParams) => {
-  const q = sp.toString();
-  return q ? `${path}?${q}` : path;
-};
-
-/** Construit une URL interne portant la période (y, m) et des paramètres en plus. */
-export function buildHref(path: string, period: Period, extra: Params = {}): string {
-  const sp = new URLSearchParams();
-  setPeriod(sp, period);
-  for (const [k, v] of Object.entries(extra)) {
-    if (v !== undefined && v !== null && v !== "") sp.set(k, String(v));
-  }
-  return withQuery(path, sp);
-}
-
-export function parsePeriod(sp: Pick<URLSearchParams, "get"> | null): Period {
-  const y = Number(sp?.get("y")) || 0;
-  const m = y ? Number(sp?.get("m")) || 0 : 0;
-  return { y, m };
-}
+export { buildHref, hrefWith, parsePeriod, withSlash } from "@/lib/urls";
 
 /** Période courante (validée par rapport aux données). */
 export function usePeriod(): Period {
-  const sp = useSearchParams();
+  const params = useHashParams();
   const { index } = useData();
-  const { y, m } = parsePeriod(sp);
+  const { y, m } = parsePeriod(params);
   return useMemo(() => (index ? normalizePeriod(index, { y, m }) : { y, m }), [index, y, m]);
 }
 
 export function useMetric(): Metric {
-  return useSearchParams()?.get("by") === "time" ? "time" : "plays";
+  return useHashParams().get("by") === "time" ? "time" : "plays";
 }
 
 /** Helpers de liens qui conservent la période (et le tri) courants. */
 export function useLinks() {
   const period = usePeriod();
   const metric = useMetric();
-  const pathname = (usePathname() ?? "/").replace(/(.)\/$/, "$1");
-  const search = useSearchParams()?.toString() ?? "";
+  const pathname = normalizePath(usePathname());
+  const params = useHashParams();
   return useMemo(() => {
     const by = metric === "time" ? "time" : undefined;
     return {
@@ -65,16 +38,16 @@ export function useLinks() {
       withPeriod: (p: Period) => {
         // Sur une page indépendante de la période, choisir une période ouvre le récap.
         if (PERIODLESS_PAGES.includes(pathname)) return buildHref("/", p);
-        const sp = new URLSearchParams(search);
+        const sp = new URLSearchParams(params);
         setPeriod(sp, p);
-        return withQuery(pathname, sp);
+        return hrefWith(pathname, sp);
       },
       /** Même page, autre métrique de tri. */
       withMetric: (m: Metric) => {
-        const sp = new URLSearchParams(search);
+        const sp = new URLSearchParams(params);
         if (m === "time") sp.set("by", "time");
         else sp.delete("by");
-        return withQuery(pathname, sp);
+        return hrefWith(pathname, sp);
       },
       to: (path: string, extra: Params = {}) => buildHref(path, period, { by, ...extra }),
       track: (id: number) => buildHref("/titre", period, { id }),
@@ -82,5 +55,5 @@ export function useLinks() {
       album: (id: number) => buildHref("/album", period, { id }),
       day: (iso: string) => buildHref("/jour", { y: 0, m: 0 }, { d: iso }),
     };
-  }, [period, metric, pathname, search]);
+  }, [period, metric, pathname, params]);
 }

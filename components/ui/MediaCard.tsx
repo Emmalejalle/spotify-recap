@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 import type { ReactNode } from "react";
 import { Cover } from "./Cover";
 
@@ -30,7 +30,7 @@ export function MediaCard({ href, onClick, selected, name, coverName = name, rou
       </p>
     </>
   );
-  if (href) return <Link href={href} className={cls}>{body}</Link>;
+  if (href) return <AppLink href={href} className={cls}>{body}</AppLink>;
   return (
     <button type="button" onClick={onClick} aria-pressed={selected} className={`${cls} w-full`}>
       {body}

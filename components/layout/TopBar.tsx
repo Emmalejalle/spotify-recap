@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 import { usePathname } from "next/navigation";
 import { periodLabel } from "@/lib/format";
 import { isActive, NAV, normalizePath, PERIODLESS_PAGES } from "@/lib/nav";
@@ -17,9 +17,9 @@ export function TopBar() {
   return (
     <div className="z-10 bg-topbar backdrop-blur-md md:sticky md:top-0 md:rounded-t-panel">
       <div className="flex flex-wrap items-center gap-2.5 px-4 py-3 md:flex-nowrap md:px-6">
-        <Link href={links.to("/")} className="md:hidden" aria-label="Accueil">
+        <AppLink href={links.to("/")} className="md:hidden" aria-label="Accueil">
           <Logo className="size-7" />
-        </Link>
+        </AppLink>
         <button type="button" onClick={() => history.back()} className={`${circle} hidden md:grid`} title="Retour">
           <Icon name="back" className="size-4" />
         </button>
@@ -38,7 +38,7 @@ export function TopBar() {
       {/* Navigation mobile : remplace la sidebar */}
       <nav aria-label="Navigation" className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2 md:hidden">
         {NAV.map((item) => (
-          <Link
+          <AppLink
             key={item.href}
             href={links.to(item.href)}
             className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
@@ -46,7 +46,7 @@ export function TopBar() {
             }`}
           >
             {item.label}
-          </Link>
+          </AppLink>
         ))}
       </nav>
 

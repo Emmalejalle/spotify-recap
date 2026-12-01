@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@/lib/hashState";
 import { useState } from "react";
 import { fmtDay, MOIS_COURT } from "@/lib/format";
 import { DAY_SEC } from "@/lib/stats/derive";
@@ -20,7 +20,7 @@ interface Props {
 
 /** Calendrier façon « contributions » : une colonne par semaine, lundi en haut. */
 export function CalendarHeatmap({ year, valueOf, format, hrefOf }: Props) {
-  const router = useRouter();
+  const nav = useNavigate();
   const [hover, setHover] = useState<number | null>(null);
 
   const start = Date.UTC(year, 0, 1) / 1000 / DAY_SEC;
@@ -44,7 +44,7 @@ export function CalendarHeatmap({ year, valueOf, format, hrefOf }: Props) {
         rx={2}
         className={`${HEAT_FILL[heatLevel(v, max)]} ${v ? "cursor-pointer hover:stroke-text" : ""}`}
         onMouseEnter={() => setHover(d)}
-        onClick={v ? () => router.push(hrefOf(d)) : undefined}
+        onClick={v ? () => nav(hrefOf(d)) : undefined}
       />,
     );
   }

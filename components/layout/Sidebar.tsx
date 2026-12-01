@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Cover } from "@/components/ui/Cover";
@@ -22,7 +22,7 @@ export function Sidebar() {
   const yearRow = (y: number, title: string, sub: string, cover: string) => {
     const on = links.period.y === y;
     return (
-      <Link
+      <AppLink
         key={y}
         href={links.withPeriod({ y, m: 0 })}
         className={`flex items-center gap-3 rounded-md p-2 ${on ? "bg-elev" : "hover:bg-hover"}`}
@@ -32,23 +32,23 @@ export function Sidebar() {
           <p className="truncate text-[15px] font-bold">{title}</p>
           <p className="truncate text-[13px] text-muted">{sub}</p>
         </div>
-      </Link>
+      </AppLink>
     );
   };
 
   return (
     <aside className="sticky top-2 hidden h-[calc(100dvh-100px)] w-[260px] shrink-0 flex-col gap-2 md:flex">
       <div className="rounded-panel bg-panel">
-        <Link href={links.to("/")} className="flex items-center gap-2.5 px-5 pt-5 pb-2">
+        <AppLink href={links.to("/")} className="flex items-center gap-2.5 px-5 pt-5 pb-2">
           <Logo />
           <span className="leading-tight">
             <span className="block text-xl font-extrabold">Recap</span>
             <span className="block text-xs text-muted">ton historique d’écoute</span>
           </span>
-        </Link>
+        </AppLink>
         <nav aria-label="Navigation principale" className="px-2.5 pt-2 pb-3.5">
           {NAV.map((item) => (
-            <Link
+            <AppLink
               key={item.href}
               href={links.to(item.href)}
               className={`flex items-center gap-3.5 rounded-md px-3 py-2.5 font-bold ${
@@ -57,7 +57,7 @@ export function Sidebar() {
             >
               <Icon name={item.icon} className="size-[22px]" />
               {item.label}
-            </Link>
+            </AppLink>
           ))}
         </nav>
       </div>

@@ -17,7 +17,7 @@ Tu déposes l’export de tes données Spotify, l’appli calcule tout **dans to
 - **Années & évolution** : une carte par année, ton n°1 de chaque mois, tes artistes « fidèles ».
 - **Podcasts** et **recherche globale**.
 
-La période choisie est gardée dans l’URL : tu peux mettre une page en favori ou partager un lien (le lien seul ne contient aucune donnée).
+La période choisie est gardée dans l’URL, après le `#` : tu peux mettre une page en favori ou revenir en arrière. Un lien partagé ne contient aucune donnée d’écoute, seulement des numéros qui n’ont de sens qu’avec ton propre export.
 
 ## Récupérer ton export Spotify
 
@@ -36,7 +36,7 @@ Tu peux aussi déposer directement les fichiers `Streaming_History_Audio_*.json`
 - **Tout est calculé dans ton navigateur.** L’appli est un site 100 % statique : il n’y a pas de serveur qui pourrait recevoir tes données.
 - **Aucun analytics**, aucun cookie de suivi, aucun appel à l’API Spotify, aucune police ou ressource chargée depuis un autre site.
 - **Les adresses IP** présentes dans l’export ne sont jamais lues : elles sont écartées dès le parsing, avec le nom d’utilisateur. Elles ne sont ni stockées, ni affichées.
-- **Recherche** : le texte tapé est gardé après le `#` de l’URL (`/recherche#q=…`), une partie que le navigateur n’envoie jamais au serveur. Il n’apparaît donc pas dans les logs de l’hébergeur.
+- **URL sans données** : la période, le tri, l’artiste ou le titre affiché, le jour et la recherche sont stockés après le `#` de l’URL (`/artiste/#id=12&y=2024`, `/recherche/#q=…`). Le navigateur n’envoie jamais cette partie au serveur : l’hébergeur ne voit que le nom de la page (`/artiste/`), jamais ce que tu consultes ni ce que tu tapes.
 - **Stockage local** : une version compacte des écoutes est gardée dans l’IndexedDB de ton navigateur, pour ne pas avoir à redéposer le fichier à chaque visite. Le bouton **« Supprimer mes données »** l’efface.
 
 ## Règles de calcul

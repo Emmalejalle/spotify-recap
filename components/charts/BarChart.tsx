@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@/lib/hashState";
 import { useState } from "react";
 
 export interface BarItem {
@@ -23,7 +23,7 @@ const H = 100;
  * Le détail de la barre survolée s'affiche au-dessus du graphique.
  */
 export function BarChart({ items, height = 170, hint }: { items: BarItem[]; height?: number; hint?: string }) {
-  const router = useRouter();
+  const nav = useNavigate();
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...items.map((x) => x.value));
   const width = items.length * UNIT;
@@ -51,7 +51,7 @@ export function BarChart({ items, height = 170, hint }: { items: BarItem[]; heig
             <g
               key={i}
               onMouseEnter={() => setHover(i)}
-              onClick={x.href ? () => router.push(x.href!) : undefined}
+              onClick={x.href ? () => nav(x.href!) : undefined}
               className={x.href ? "cursor-pointer" : undefined}
             >
               <rect x={i * UNIT} y={0} width={UNIT} height={H} className="fill-transparent" />

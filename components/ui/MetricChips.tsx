@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 import { useLinks } from "@/lib/period";
 import type { Metric } from "@/lib/stats/aggregate";
 
@@ -9,13 +9,13 @@ const OPTIONS: [Metric, string][] = [
   ["time", "Par temps d’écoute"],
 ];
 
-/** Choix du tri : nombre d'écoutes ou temps d'écoute (stocké dans l'URL, ?by=time). */
+/** Choix du tri : nombre d'écoutes ou temps d'écoute (stocké dans le fragment d'URL, #by=time). */
 export function MetricChips() {
   const { metric, withMetric } = useLinks();
   return (
     <div className="mb-1.5 flex gap-2" role="group" aria-label="Trier">
       {OPTIONS.map(([m, label]) => (
-        <Link
+        <AppLink
           key={m}
           href={withMetric(m)}
           scroll={false}
@@ -25,7 +25,7 @@ export function MetricChips() {
           }`}
         >
           {label}
-        </Link>
+        </AppLink>
       ))}
     </div>
   );

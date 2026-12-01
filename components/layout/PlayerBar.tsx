@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/ui/AppLink";
 import { Cover } from "@/components/ui/Cover";
 import { fmtClock, fmtDate, fmtTime } from "@/lib/format";
 import { useLinks } from "@/lib/period";
@@ -38,12 +38,12 @@ export function PlayerBar() {
         <div className="flex min-w-0 items-center gap-3">
           <Cover name={album.name || t.name} className="size-12 text-sm md:size-14" />
           <div className="min-w-0">
-            <Link href={links.track(ds!.item[i])} className="block truncate text-[15px] font-medium hover:underline">
+            <AppLink href={links.track(ds!.item[i])} className="block truncate text-[15px] font-medium hover:underline">
               {t.name}
-            </Link>
-            <Link href={links.artist(t.artist)} className="block truncate text-[13px] text-muted hover:text-text hover:underline">
+            </AppLink>
+            <AppLink href={links.artist(t.artist)} className="block truncate text-[13px] text-muted hover:text-text hover:underline">
               {ds!.artists[t.artist]}
-            </Link>
+            </AppLink>
           </div>
         </div>
 
