@@ -9,7 +9,12 @@ export interface NavItem {
 }
 
 /** Entrées de navigation (complétées au fil des étapes). */
-export const NAV: NavItem[] = [{ href: "/", label: "Accueil", icon: "home", also: ["/jour"] }];
+export const NAV: NavItem[] = [
+  { href: "/", label: "Accueil", icon: "home", also: ["/jour"] },
+  { href: "/top/titres", label: "Titres", icon: "tracks", also: ["/titre"] },
+  { href: "/top/artistes", label: "Artistes", icon: "artists", also: ["/artiste"] },
+  { href: "/top/albums", label: "Albums", icon: "albums", also: ["/album"] },
+];
 
 export function isActive(item: NavItem, pathname: string): boolean {
   const p = pathname.replace(/\/$/, "") || "/";

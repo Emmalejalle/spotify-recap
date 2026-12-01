@@ -13,7 +13,15 @@ const GRID =
   "grid grid-cols-[26px_minmax(0,1fr)_70px] gap-2.5 px-1.5 md:grid-cols-[36px_minmax(0,4fr)_minmax(0,3fr)_90px_90px] md:gap-3.5 md:px-3.5";
 
 /** En-tête de liste avec tri par écoutes / temps (liens qui gardent la période). */
-export function ListHead({ third = "Album", sortable = true }: { third?: string; sortable?: boolean }) {
+export function ListHead({
+  first = "Titre",
+  third = "Album",
+  sortable = true,
+}: {
+  first?: string;
+  third?: string;
+  sortable?: boolean;
+}) {
   const { metric, withMetric } = useLinks();
   const sortCls = (m: Metric) =>
     `text-right ${sortable ? "hover:text-text" : ""} ${metric === m ? "text-accent" : ""}`;
@@ -32,7 +40,7 @@ export function ListHead({ third = "Album", sortable = true }: { third?: string;
       className={`${GRID} mb-2 border-b border-line bg-panel py-2 text-xs font-semibold uppercase tracking-wider text-muted`}
     >
       <span className="text-right">#</span>
-      <span>Titre</span>
+      <span>{first}</span>
       <span className="hidden md:block">{third}</span>
       {col("plays", "Écoutes", "Trier par nombre d'écoutes (≥ 30 s)", metric === "plays")}
       {col("time", "Temps", "Trier par temps d'écoute", metric === "time")}
@@ -134,6 +142,81 @@ export function TrackList({
     <div className="flex flex-col">
       <ListHead />
       {rows}
+    </div>
+  );
+}
+
+/** Liste d'artistes classés. */
+export function ArtistList({
+  ids,
+  plays,
+  ms,
+  start = 0,
+}: {
+  ids: ArrayLike<number>;
+  plays: ArrayLike<number>;
+  ms: ArrayLike<number>;
+  start?: number;
+}) {
+  const { dataset: ds } = useData();
+  const links = useLinks();
+  if (!ds) return null;
+  return (
+    <div className="flex flex-col">
+      <ListHead first="Artiste" third="" />
+      {Array.from(ids).map((a, j) => (
+        <ListRow
+          key={a}
+          href={links.artist(a)}
+          rank={start + j + 1}
+          cover={<Cover name={ds.artists[a]} round className="size-[42px] text-[13px]" />}
+          title={ds.artists[a]}
+          subtitle="Artiste"
+          plays={plays[a]}
+          ms={ms[a]}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Liste d'albums classés. */
+export function AlbumList({
+  ids,
+  plays,
+  ms,
+  start = 0,
+}: {
+  ids: ArrayLike<number>;
+  plays: ArrayLike<number>;
+  ms: ArrayLike<number>;
+  start?: number;
+}) {
+  const { dataset: ds } = useData();
+  const links = useLinks();
+  if (!ds) return null;
+  return (
+    <div className="flex flex-col">
+      <ListHead first="Album" third="" />
+      {Array.from(ids).map((b, j) => {
+        const album = ds.albums[b];
+        return (
+          <ListRow
+            key={b}
+            href={links.album(b)}
+            rank={start + j + 1}
+            cover={<Cover name={album.name} className="size-[42px] text-[13px]" />}
+            title={album.name}
+            subtitle={
+              <Link href={links.artist(album.artist)} className={subLink}>
+                {ds.artists[album.artist]}
+              </Link>
+            }
+            plays={plays[b]}
+            ms={ms[b]}
+          />
+        );
+      })}
     </div>
   );
 }
