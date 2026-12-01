@@ -7,6 +7,7 @@ import { aggregate, distinctCount, ranked } from "@/lib/stats/aggregate";
 import { buildIndex, type StatsIndex } from "@/lib/stats/derive";
 import { daysInPeriod, lowerBound, normalizePeriod, rangeOf } from "@/lib/stats/range";
 import { discoveries, lastTrackStream, recap } from "@/lib/stats/recap";
+import { albumsOf, entityStats, isValidId, rankOf, streamsInRange, tracksOf } from "@/lib/stats/entity";
 import { MIN_PLAY_MS, isPlay, isSkipped, skipReasonId } from "@/lib/stats/rules";
 
 const FILES = [
@@ -126,5 +127,48 @@ describe("récap", () => {
   it("trouve la dernière écoute musicale de la période", () => {
     expect(lastTrackStream(ix, 0, ix.n)).toBe(7);
     expect(lastTrackStream(ix, 4, 6)).toBe(-1); // que des épisodes
+  });
+});
+
+describe("pages détail", () => {
+  it("calcule les stats d'un titre sur tout l'historique", () => {
+    const es = entityStats(ix, "track", 2); // Orchidée
+    expect(es.plays).toBe(2);
+    expect(es.streams).toBe(2);
+    expect(es.totalMs).toBe(210_500);
+    expect(es.first).toBe(2);
+    expect(es.last).toBe(3);
+    expect(es.bestDay).toMatchObject({ plays: 2 });
+    expect(Array.from(es.streamIdx)).toEqual([2, 3]);
+    expect(es.monthPlays[ix.month[2]]).toBe(2);
+  });
+
+  it("calcule les stats d'un artiste (titres, passés, premier titre)", () => {
+    const es = entityStats(ix, "artist", 0); // Les Lumières Bleues
+    expect(es.streams).toBe(3); // Minuit Pile ×2 + Aube
+    expect(es.plays).toBe(2);
+    expect(es.skips).toBe(1); // Aube passé
+    expect(es.distinctTracks).toBe(1); // Aube jamais ≥ 30 s
+    expect(es.first).toBe(0);
+    expect(es.last).toBe(6);
+  });
+
+  it("filtre les streams sur une période et classe les titres d'un artiste / album", () => {
+    const es = entityStats(ix, "artist", 0);
+    const [lo, hi] = rangeOf(ix, { y: 2024, m: 0 });
+    expect(Array.from(streamsInRange(es, lo, hi))).toEqual([1, 6]);
+    const A = aggregate(ix, 0, ix.n);
+    expect(Array.from(tracksOf(ix, A, "artist", 1, "plays"))).toEqual([2, 3]);
+    expect(Array.from(tracksOf(ix, A, "album", 1, "plays"))).toEqual([2, 3]); // album « Serre Chaude »
+    expect(Array.from(albumsOf(ix, A, 1, "plays"))).toEqual([1]);
+    expect(rankOf(ix, A, "artist", 1, "plays")).toBe(1);
+    expect(rankOf(ix, A, "track", 1, "plays")).toBe(0); // Aube : aucune écoute ≥ 30 s
+  });
+
+  it("valide les identifiants", () => {
+    expect(isValidId(ix, "track", 3)).toBe(true);
+    expect(isValidId(ix, "track", 4)).toBe(false);
+    expect(isValidId(ix, "artist", NaN)).toBe(false);
+    expect(isValidId(ix, "album", -1)).toBe(false);
   });
 });

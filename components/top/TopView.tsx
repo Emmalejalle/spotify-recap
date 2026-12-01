@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { MetricChips } from "@/components/ui/MetricChips";
 import { Empty } from "@/components/ui/Section";
-import { ShowMore } from "@/components/ui/ShowMore";
+import { Paged } from "@/components/ui/Paged";
 import { AlbumList, ArtistList, TrackList } from "@/components/ui/TrackList";
 import { nf, periodLabel } from "@/lib/format";
 import { useLinks } from "@/lib/period";
@@ -19,9 +18,6 @@ const TITLES: Record<TopKind, string> = {
   artist: "Top artistes",
   album: "Top albums",
 };
-
-const PAGE = 100;
-const STEP = 200;
 
 export function TopView({ kind }: { kind: TopKind }) {
   const { dataset: ds, index: ix } = useData();
@@ -53,21 +49,15 @@ export function TopView({ kind }: { kind: TopKind }) {
         </Empty>
       ) : (
         // La clé remet la pagination à zéro quand la période ou le tri change.
-        <Paged key={`${periodKey(period)}:${metric}`} kind={kind} ids={ids} A={A} />
+        <Paged key={`${periodKey(period)}:${metric}`} total={ids.length}>
+          {(limit) => {
+            const shown = ids.subarray(0, limit);
+            if (kind === "track") return <TrackList ids={shown} plays={A.trackPlays} ms={A.trackMs} />;
+            if (kind === "artist") return <ArtistList ids={shown} plays={A.artistPlays} ms={A.artistMs} />;
+            return <AlbumList ids={shown} plays={A.albumPlays} ms={A.albumMs} />;
+          }}
+        </Paged>
       )}
-    </>
-  );
-}
-
-function Paged({ kind, ids, A }: { kind: TopKind; ids: Int32Array; A: ReturnType<typeof aggregate> }) {
-  const [limit, setLimit] = useState(PAGE);
-  const shown = ids.subarray(0, limit);
-  return (
-    <>
-      {kind === "track" && <TrackList ids={shown} plays={A.trackPlays} ms={A.trackMs} />}
-      {kind === "artist" && <ArtistList ids={shown} plays={A.artistPlays} ms={A.artistMs} />}
-      {kind === "album" && <AlbumList ids={shown} plays={A.albumPlays} ms={A.albumMs} />}
-      <ShowMore shown={shown.length} total={ids.length} onMore={() => setLimit((l) => l + STEP)} />
     </>
   );
 }

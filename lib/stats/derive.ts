@@ -32,6 +32,8 @@ export interface StatsIndex {
   trackLast: Int32Array;
   artistFirst: Int32Array;
   artistLast: Int32Array;
+  /** Pays le plus fréquent (index dans ds.countries), pour n'afficher que les autres. */
+  mainCountry: number;
 
   /** Cache des calculs par période (voir memo). */
   cache: Map<string, unknown>;
@@ -103,6 +105,11 @@ export function buildIndex(ds: Dataset): StatsIndex {
     artistLast[a] = i;
   }
 
+  const countryCount = new Uint32Array(ds.countries.length);
+  for (let i = 0; i < n; i++) countryCount[ds.country[i]]++;
+  let mainCountry = 0;
+  for (let c = 1; c < countryCount.length; c++) if (countryCount[c] > countryCount[mainCountry]) mainCountry = c;
+
   return {
     ds,
     n,
@@ -122,6 +129,7 @@ export function buildIndex(ds: Dataset): StatsIndex {
     trackLast,
     artistFirst,
     artistLast,
+    mainCountry,
     cache: new Map(),
   };
 }

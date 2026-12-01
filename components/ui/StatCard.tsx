@@ -12,7 +12,13 @@ export function StatCard({ label, value, sub, href }: Props) {
   const body = (
     <>
       <p className="text-xs font-bold uppercase tracking-wider text-muted">{label}</p>
-      <p className="mt-1 text-[28px] leading-tight font-extrabold tracking-tight">{value}</p>
+      <p
+        className={`mt-1 leading-tight font-extrabold tracking-tight ${
+          typeof value === "string" && value.length > 10 ? "text-[22px]" : "text-[28px]"
+        }`}
+      >
+        {value}
+      </p>
       {sub && <p className="line-clamp-2 text-[12.5px] text-muted">{sub}</p>}
     </>
   );
