@@ -15,6 +15,7 @@ export const NAV: NavItem[] = [
   { href: "/top/artistes", label: "Artistes", icon: "artists", also: ["/artiste"] },
   { href: "/top/albums", label: "Albums", icon: "albums", also: ["/album"] },
   { href: "/historique", label: "Historique", icon: "history", also: ["/jour"] },
+  { href: "/habitudes", label: "Habitudes", icon: "habits" },
 ];
 
 export function isActive(item: NavItem, pathname: string): boolean {

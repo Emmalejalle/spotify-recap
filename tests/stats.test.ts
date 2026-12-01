@@ -9,6 +9,8 @@ import { daysInPeriod, lowerBound, normalizePeriod, rangeOf } from "@/lib/stats/
 import { discoveries, lastTrackStream, recap } from "@/lib/stats/recap";
 import { albumsOf, entityStats, isValidId, rankOf, streamsInRange, tracksOf } from "@/lib/stats/entity";
 import { dayDetail, filterHistory, normalizeText, parseIsoDay } from "@/lib/stats/history";
+import { argmax, habits, weekday } from "@/lib/stats/habits";
+import { countryName, reasonEndLabel } from "@/lib/labels";
 import { MIN_PLAY_MS, isPlay, isSkipped, skipReasonId } from "@/lib/stats/rules";
 
 const FILES = [
@@ -214,5 +216,50 @@ describe("historique et page jour", () => {
     expect(empty.hi - empty.lo).toBe(0);
     expect(dayDetail(ix, parseIsoDay("2023-12-31")!).prevDay).toBeNull();
     expect(dayDetail(ix, parseIsoDay("2024-08-01")!).nextDay).toBeNull();
+  });
+});
+
+describe("habitudes", () => {
+  it("calcule créneaux, jours actifs et série", () => {
+    const h = habits(ix, { y: 0, m: 0 });
+    expect(h.streams).toBe(8);
+    expect(h.activeDays).toBe(7); // 8 streams, deux le 31/03/2024
+    // 31/12/2023 puis 01/01/2024 : seule série de 2 jours consécutifs
+    expect(h.streak).toEqual({ length: 2, start: parseIsoDay("2023-12-31")! });
+    expect(h.hourMs[23]).toBe(215_000);
+    expect(weekday(parseIsoDay("2024-03-31")!)).toBe(6); // dimanche
+    // dimanches : 31/12/2023, 31/03/2024 (×2), 05/05/2024 (épisode), 14/07/2024
+    expect(h.weekdayMs[6]).toBe(215_000 + 180_500 + 30_000 + 600_000 + 200_000);
+    let sum = 0;
+    for (const v of h.grid) sum += v;
+    expect(sum).toBe(h.totalMs);
+  });
+
+  it("calcule les taux sur les lancements de titres (hors podcasts)", () => {
+    const h = habits(ix, { y: 0, m: 0 });
+    expect(h.music).toBe(6);
+    expect(h.podcastMs).toBe(2_400_000);
+    expect(h.skipped).toBe(2);
+    expect(h.completed).toBe(3);
+    expect(h.shuffle).toBe(2);
+    expect(h.offline).toBe(1);
+    expect(h.incognito).toBe(1);
+    // moyenne des écoutes de titres ≥ 30 s : Minuit ×2, Orchidée ×2, Serre Chaude
+    expect(h.avgPlayMs).toBeCloseTo((215_000 + 180_500 + 30_000 + 200_000 + 95_000) / 5);
+  });
+
+  it("répartit appareils et pays", () => {
+    const h = habits(ix, { y: 0, m: 0 });
+    expect(h.platformMs[ds.platforms.indexOf("Web")]).toBe(200_000);
+    expect(h.countryMs[ds.countries.indexOf("BE")]).toBe(30_000);
+    expect(argmax([0, 3, 5, 5])).toBe(2);
+    expect(argmax([0, 0])).toBe(-1);
+  });
+
+  it("traduit pays et raisons", () => {
+    expect(countryName("FR")).toBe("France");
+    expect(countryName("")).toBe("Inconnu");
+    expect(reasonEndLabel("fwdbtn")).toBe("Passé (bouton suivant)");
+    expect(reasonEndLabel("nouvelle-raison")).toBe("nouvelle-raison");
   });
 });
