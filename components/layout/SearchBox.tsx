@@ -1,38 +1,45 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { normalizePath } from "@/lib/nav";
+import { readSearchQuery, replaceSearchQuery, SEARCH_PATH, searchHref } from "@/lib/searchQuery";
 
-const SEARCH_PATH = "/recherche";
-
-/** Champ de recherche globale : met à jour /recherche?q=… pendant la frappe. */
+/**
+ * Champ de recherche globale : met à jour /recherche#q=… pendant la frappe.
+ * L'URL n'est relue qu'en arrivant sur la page de recherche (ou via retour / avance).
+ */
 export function SearchBox({ className = "" }: { className?: string }) {
   const router = useRouter();
-  const pathname = normalizePath(usePathname());
-  const urlQ = useSearchParams()?.get("q") ?? "";
-  const onSearch = pathname === SEARCH_PATH;
-  const [value, setValue] = useState(onSearch ? urlQ : "");
-  const typed = useRef(false);
+  const onSearch = normalizePath(usePathname()) === SEARCH_PATH;
+  const [value, setValue] = useState("");
 
-  // Quitter la page de recherche vide le champ ; y revenir (historique) le remplit.
+  // Arrivée sur la page de recherche : reprendre la requête de l'URL. Départ : vider.
   useEffect(() => {
-    if (!typed.current) setValue(onSearch ? urlQ : "");
-    typed.current = false;
-  }, [onSearch, urlQ]);
+    if (!onSearch) setValue("");
+    else setValue((v) => v || readSearchQuery());
+  }, [onSearch]);
 
+  // Retour / avance dans l'historique alors qu'on reste sur la recherche.
   useEffect(() => {
-    if (!typed.current) return;
+    if (!onSearch) return;
+    const sync = () => setValue(readSearchQuery());
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [onSearch]);
+
+  // Frappe : on n'envoie que si le texte diffère de la requête déjà dans l'URL.
+  useEffect(() => {
     const t = setTimeout(() => {
       const q = value.trim();
-      if (!q) {
-        if (onSearch) router.back();
-        return;
+      if (onSearch) {
+        if (q === readSearchQuery()) return;
+        if (!q) router.back();
+        // Sur la page de recherche, on remplace l'entrée d'historique au lieu d'en empiler une par lettre.
+        else replaceSearchQuery(q);
+      } else if (q) {
+        router.push(searchHref(q));
       }
-      const href = `${SEARCH_PATH}?q=${encodeURIComponent(q)}`;
-      // Sur la page de recherche, on remplace l'entrée d'historique au lieu d'en empiler une par lettre.
-      if (onSearch) router.replace(href, { scroll: false });
-      else router.push(href);
     }, 200);
     return () => clearTimeout(t);
   }, [value, onSearch, router]);
@@ -47,10 +54,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
       <input
         type="search"
         value={value}
-        onChange={(e) => {
-          typed.current = true;
-          setValue(e.target.value);
-        }}
+        onChange={(e) => setValue(e.target.value)}
         placeholder="Rechercher un titre, un artiste, un album"
         aria-label="Rechercher dans ton historique"
         autoComplete="off"

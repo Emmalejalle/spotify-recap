@@ -15,8 +15,8 @@ export function TopBar() {
   const circle = "grid size-[34px] shrink-0 place-items-center rounded-full bg-scrim hover:bg-elev";
 
   return (
-    <div className="sticky top-0 z-10 rounded-t-panel bg-topbar backdrop-blur-md">
-      <div className="flex items-center gap-2.5 px-4 py-3 md:px-6">
+    <div className="z-10 bg-topbar backdrop-blur-md md:sticky md:top-0 md:rounded-t-panel">
+      <div className="flex flex-wrap items-center gap-2.5 px-4 py-3 md:flex-nowrap md:px-6">
         <Link href={links.to("/")} className="md:hidden" aria-label="Accueil">
           <Logo className="size-7" />
         </Link>
@@ -26,7 +26,8 @@ export function TopBar() {
         <button type="button" onClick={() => history.forward()} className={`${circle} hidden md:grid`} title="Suivant">
           <Icon name="forward" className="size-4" />
         </button>
-        <SearchBox className="hidden max-w-[420px] flex-1 md:flex" />
+        {/* Un seul champ : seul sur sa ligne en mobile, à côté des flèches en desktop. */}
+        <SearchBox className="order-last w-full md:order-none md:w-auto md:max-w-[420px] md:flex-1" />
         {!PERIODLESS_PAGES.includes(normalizePath(pathname)) && (
           <p className="ml-auto truncate font-bold text-muted">
             Période : <b className="text-text">{periodLabel(links.period)}</b>
@@ -34,12 +35,8 @@ export function TopBar() {
         )}
       </div>
 
-      <div className="px-4 pb-2 md:hidden">
-        <SearchBox />
-      </div>
-
       {/* Navigation mobile : remplace la sidebar */}
-      <nav className="flex gap-2 overflow-x-auto px-4 pb-2 md:hidden">
+      <nav aria-label="Navigation" className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2 md:hidden">
         {NAV.map((item) => (
           <Link
             key={item.href}

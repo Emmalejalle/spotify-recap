@@ -1,17 +1,17 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { CardGrid, MediaCard } from "@/components/ui/MediaCard";
 import { Empty, Section } from "@/components/ui/Section";
 import { TrackList } from "@/components/ui/TrackList";
 import { fmtDuration, plural } from "@/lib/format";
 import { useLinks } from "@/lib/period";
 import { aggregate } from "@/lib/stats/aggregate";
+import { useSearchQuery } from "@/lib/searchQuery";
 import { globalSearch } from "@/lib/stats/search";
 import { useData } from "@/lib/store/DataProvider";
 
 export function SearchView() {
-  const q = useSearchParams()?.get("q")?.trim() ?? "";
+  const q = useSearchQuery().trim();
   const { dataset: ds, index: ix } = useData();
   const links = useLinks();
   if (!ds || !ix) return null;
