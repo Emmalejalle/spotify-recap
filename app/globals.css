@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* Palette : seule source de couleurs de l'appli. */
+:root {
+  --palette-bg: #000000;
+  --palette-panel: #121212;
+  --palette-card: #181818;
+  --palette-elev: #242424;
+  --palette-hover: #2a2a2a;
+  --palette-line: #2f2f2f;
+  --palette-text: #ffffff;
+  --palette-muted: #b3b3b3;
+  --palette-dim: #7a7a7a;
+  --palette-accent: #1ed760;
+  --palette-accent-dark: #169c46;
+  --palette-on-accent: #000000;
+  --palette-danger: #ff8a80;
+  --palette-track: #4d4d4d;
+}
+
+@theme inline {
+  --color-bg: var(--palette-bg);
+  --color-panel: var(--palette-panel);
+  --color-card: var(--palette-card);
+  --color-elev: var(--palette-elev);
+  --color-hover: var(--palette-hover);
+  --color-line: var(--palette-line);
+  --color-text: var(--palette-text);
+  --color-muted: var(--palette-muted);
+  --color-dim: var(--palette-dim);
+  --color-accent: var(--palette-accent);
+  --color-accent-dark: var(--palette-accent-dark);
+  --color-on-accent: var(--palette-on-accent);
+  --color-danger: var(--palette-danger);
+  --color-track: var(--palette-track);
+
+  --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --radius-panel: 8px;
+}
+
+html,
+body {
+  @apply bg-bg text-text font-sans antialiased;
+  font-size: 14px;
+  line-height: 1.45;
+}

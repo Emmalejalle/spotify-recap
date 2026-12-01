@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Spotify</title>
+<style>
+:root{
+  --bg:#000;--panel:#121212;--card:#181818;--elev:#242424;--hover:#2a2a2a;--line:#2f2f2f;
+  --text:#fff;--muted:#b3b3b3;--dim:#7a7a7a;--green:#1ed760;--green-d:#169c46;
+  --r:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Circular","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{display:grid;grid-template-columns:260px 1fr;grid-template-rows:1fr 76px;gap:8px;height:100vh;padding:8px}
+.side{grid-row:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.box{background:var(--panel);border-radius:var(--r)}
+.logo{padding:20px 22px 8px;font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:50%;background:var(--green);display:grid;place-items:center;font-style:normal;color:#000;font-size:15px}
+.nav{padding:8px 10px 14px}
+.nav a{display:flex;align-items:center;gap:14px;padding:9px 12px;border-radius:6px;color:var(--muted);font-weight:700;cursor:pointer}
+.nav a:hover{color:var(--text)}
+.nav a.on{color:var(--text);background:var(--elev)}
+.nav svg{width:22px;height:22px;fill:currentColor;flex:none}
+.lib{flex:1;min-height:0;display:flex;flex-direction:column}
+.lib h3{padding:18px 22px 10px;font-size:15px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.lib .scroll{overflow:auto;padding:0 8px 10px}
+.yr{display:flex;align-items:center;gap:12px;padding:8px;border-radius:6px;cursor:pointer}
+.yr:hover{background:var(--hover)}
+.yr.on{background:var(--elev)}
+.yr .cv{width:48px;height:48px;border-radius:4px;font-size:15px}
+.yr b{display:block;font-size:15px}
+.yr span{color:var(--muted);font-size:13px}
+
+main{grid-row:1;background:var(--panel);border-radius:var(--r);overflow:auto;position:relative;min-width:0}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:14px 24px;background:rgba(18,18,18,.92);backdrop-filter:blur(10px)}
+.circ{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.7);display:grid;place-items:center;flex:none}
+.circ svg{width:16px;height:16px;fill:var(--text)}
+.search{flex:1;max-width:420px;display:flex;align-items:center;gap:10px;background:var(--elev);border-radius:999px;padding:0 16px;height:44px;border:1px solid transparent}
+.search:focus-within{border-color:var(--text);background:var(--hover)}
+.search svg{width:20px;height:20px;fill:var(--muted);flex:none}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:15px;min-width:0}
+.search input::placeholder{color:var(--muted)}
+.period{margin-left:auto;color:var(--muted);font-weight:700;white-space:nowrap}
+.period b{color:var(--text)}
+.chips{display:flex;gap:8px;padding:0 24px 6px;flex-wrap:wrap}
+.chips+.chips{padding-top:4px}
+.chip{padding:6px 14px;border-radius:999px;background:var(--elev);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip:hover{background:var(--hover)}
+.chip.on{background:var(--text);color:#000}
+.chip.sm{padding:4px 11px;font-size:12px}
+.mnav{display:none}
+#view{padding:8px 24px 40px}
+
+.hero{margin:0 -24px 20px;padding:34px 24px 28px;background:linear-gradient(180deg,hsl(var(--h,140) 55% 32%) 0%,var(--panel) 100%);display:flex;align-items:flex-end;gap:24px}
+.hero .cv{width:200px;height:200px;font-size:56px;box-shadow:0 8px 40px rgba(0,0,0,.5);flex:none}
+.hero .cv.round{border-radius:50%}
+.hero small{font-weight:700;font-size:13px}
+.hero h1{font-size:clamp(32px,6vw,76px);font-weight:900;letter-spacing:-.04em;line-height:1.02;margin:6px 0 12px;word-break:break-word}
+.hero .meta{color:var(--text);font-size:14px;opacity:.9}
+.hero .meta a{font-weight:700}
+.hero .meta a:hover{text-decoration:underline}
+.cv{display:grid;place-items:center;border-radius:4px;background:linear-gradient(135deg,hsl(var(--h) 62% 48%),hsl(calc(var(--h) + 50) 58% 24%));color:rgba(255,255,255,.92);font-weight:800;text-transform:uppercase;aspect-ratio:1;overflow:hidden;user-select:none}
+.cv.round{border-radius:50%}
+
+h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:30px 0 14px;display:flex;align-items:baseline;gap:12px}
+h2 .more{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700;cursor:pointer}
+h2 .more:hover{text-decoration:underline;color:var(--text)}
+h2 .sub{font-size:13px;color:var(--muted);font-weight:500}
+.note{color:var(--muted);font-size:13px}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border-radius:var(--r);padding:16px 18px}
+.kpi small{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.kpi b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:4px;line-height:1.15}
+.kpi span{color:var(--muted);font-size:12.5px}
+.kpi.click{cursor:pointer}.kpi.click:hover{background:var(--hover)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{background:var(--card);border-radius:var(--r);padding:12px;cursor:pointer;transition:background .2s;min-width:0}
+.card:hover{background:var(--hover)}
+.card .cv{width:100%;font-size:38px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.card span{color:var(--muted);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .rk{color:var(--green);font-weight:800;display:inline}
+.finput label{display:flex;align-items:center;gap:6px;cursor:pointer}
+
+.list{display:flex;flex-direction:column}
+.lh,.row{display:grid;grid-template-columns:36px minmax(0,4fr) minmax(0,3fr) 90px 90px;align-items:center;gap:14px;padding:6px 14px}
+.lh{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);margin-bottom:8px;padding-bottom:8px;position:sticky;top:72px;background:var(--panel);z-index:2}
+.lh .num{cursor:pointer}.lh .num.on{color:var(--green)}
+.row{border-radius:5px;cursor:pointer;min-height:56px}
+.row:hover{background:var(--hover)}
+.row .n{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+.tt{display:flex;align-items:center;gap:12px;min-width:0}
+.tt .cv{width:42px;height:42px;flex:none;font-size:13px}
+.tt div{min-width:0}
+.tt b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt span{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row a:hover{text-decoration:underline;color:var(--text)}
+.row .alb{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .num b{color:var(--text);font-weight:500}
+.btn{display:inline-block;margin:16px auto 0;padding:10px 26px;border-radius:999px;border:1px solid var(--dim);font-weight:700}
+.btn:hover{border-color:var(--text);transform:scale(1.03)}
+.btn.g{background:var(--green);color:#000;border-color:var(--green)}
+.center{text-align:center}
+
+.panel{background:var(--card);border-radius:var(--r);padding:18px 20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.panel h4{font-size:15px;margin-bottom:12px}
+
+.bars{display:flex;align-items:flex-end;gap:3px;height:var(--h);padding-bottom:22px;position:relative}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;min-width:2px}
+.bar i{display:block;background:var(--green);border-radius:3px 3px 0 0;min-height:1px;opacity:.85}
+.bar:hover i{opacity:1;background:var(--text)}
+.bar i.hl{background:var(--text)}
+.bar.click{cursor:pointer}
+.bar span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+
+.hbar{display:grid;grid-template-columns:minmax(90px,170px) 1fr 70px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.hbar>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .tr{background:var(--elev);height:8px;border-radius:4px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;background:var(--green);border-radius:4px}
+.hbar .num{font-size:12.5px}
+
+.heat{display:grid;grid-template-columns:34px repeat(24,1fr);gap:3px;font-size:10.5px;color:var(--muted)}
+.heat div{aspect-ratio:1.5;border-radius:3px}
+.heat .lb{aspect-ratio:auto;display:flex;align-items:center}
+.heat .hl{aspect-ratio:auto;text-align:center}
+.l0{background:var(--elev)}
+.l1{background:color-mix(in srgb,var(--green) 22%,var(--elev))}
+.l2{background:color-mix(in srgb,var(--green) 45%,var(--elev))}
+.l3{background:color-mix(in srgb,var(--green) 70%,var(--elev))}
+.l4{background:var(--green)}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px}
+.cal div{aspect-ratio:1;border-radius:2px}
+.cal .x{background:none}
+.cal .click{cursor:pointer}.cal .click:hover{outline:1px solid var(--text)}
+.calm{display:grid;gap:3px;font-size:11px;color:var(--muted);margin-bottom:4px}
+.legend{display:flex;gap:4px;align-items:center;justify-content:flex-end;color:var(--muted);font-size:11px;margin-top:8px}
+.legend i{width:11px;height:11px;border-radius:2px;display:inline-block}
+
+.hist .day{margin:22px 0 6px;font-weight:800;font-size:16px;display:flex;gap:10px;align-items:baseline;cursor:pointer}
+.hist .day span{color:var(--muted);font-size:13px;font-weight:500}
+.hrow{grid-template-columns:52px minmax(0,4fr) minmax(0,3fr) 80px 130px}
+.badge{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:3px;background:var(--elev);color:var(--muted);margin-left:4px;font-weight:600}
+.badge.sk{color:#ff8a80}
+.finput{display:flex;gap:10px;align-items:center;margin:6px 0 4px;flex-wrap:wrap}
+.finput #hq{background:var(--elev);border:1px solid transparent;border-radius:4px;color:var(--text);padding:9px 12px;font:inherit;min-width:260px;outline:0}
+.finput #hq:focus{border-color:var(--dim)}
+
+.ycards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ycard{border-radius:10px;padding:20px;background:linear-gradient(150deg,hsl(var(--h) 60% 34%),hsl(calc(var(--h) + 40) 50% 14%));cursor:pointer;transition:transform .15s}
+.ycard:hover{transform:translateY(-3px)}
+.ycard h3{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.ycard .big{font-size:22px;font-weight:800;margin:10px 0 14px}
+.ycard dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px}
+.ycard dt{color:rgba(255,255,255,.7)}
+.ycard dd{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtable{width:100%;border-collapse:collapse;font-size:13.5px}
+.mtable th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--line)}
+.mtable td{padding:8px 10px;border-bottom:1px solid #1f1f1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+.mtable tr.click{cursor:pointer}.mtable tr.click:hover td{background:var(--hover)}
+.mtable td a:hover{text-decoration:underline}
+.dots{display:flex;gap:4px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--elev)}
+.dots i.on{background:var(--green)}
+.empty{padding:60px 0;text-align:center;color:var(--muted)}
+.ext{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:10px 22px;border-radius:999px;background:var(--green);color:#000;font-weight:800}
+.ext:hover{transform:scale(1.04)}
+.subnav{display:flex;gap:8px;margin:0 0 6px}
+
+.player{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);align-items:center;padding:0 10px;gap:16px}
+.player .tt .cv{width:56px;height:56px}
+.player .mid{display:flex;flex-direction:column;align-items:center;gap:6px}
+.player .ctrl{display:flex;gap:22px;align-items:center;color:var(--muted)}
+.player .ctrl svg{width:18px;height:18px;fill:currentColor}
+.player .play{width:34px;height:34px;border-radius:50%;background:var(--text);display:grid;place-items:center}
+.player .play svg{fill:#000;width:16px;height:16px}
+.player .prog{display:flex;align-items:center;gap:8px;width:100%;max-width:560px;font-size:11px;color:var(--muted)}
+.player .prog .tr{flex:1;height:4px;background:#4d4d4d;border-radius:2px;overflow:hidden}
+.player .prog i{display:block;height:100%;background:var(--text)}
+.player .rt{text-align:right;color:var(--muted);font-size:12.5px}
+.player .rt b{color:var(--text)}
+
+.tip{position:fixed;pointer-events:none;background:#282828;color:var(--text);padding:6px 10px;border-radius:4px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.6);z-index:50;display:none;max-width:320px;white-space:pre-line}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;grid-template-rows:1fr 64px;padding:0;gap:0}
+  .side{display:none}
+  main{border-radius:0}
+  .mnav{display:flex;gap:8px;overflow:auto;padding:0 16px 8px}
+  .top{padding:10px 16px;flex-wrap:wrap}
+  .period{display:none}
+  .chips{padding:0 16px 6px;flex-wrap:nowrap;overflow:auto}
+  #view{padding:8px 16px 40px}
+  .hero{margin:0 -16px 16px;padding:24px 16px;flex-direction:column;align-items:flex-start}
+  .hero .cv{width:140px;height:140px}
+  .two,.three{grid-template-columns:1fr}
+  .lh,.row{grid-template-columns:26px minmax(0,1fr) 70px;gap:10px;padding:6px 6px}
+  .lh>:nth-child(3),.row>:nth-child(3),.lh>:nth-child(5),.row>:nth-child(5){display:none}
+  .hrow{grid-template-columns:44px minmax(0,1fr) 64px}
+  .hrow>:nth-child(5){display:none}
+  .player{grid-template-columns:1fr;padding:0 12px}
+  .player .mid,.player .rt{display:none}
+  .lh{top:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="box">
+      <div class="logo"><i>♫</i>Mon Spotify</div>
+      <nav class="nav" id="nav"></nav>
+    </div>
+    <div class="box lib">
+      <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 22a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v18a1 1 0 0 1-1 1zM15.5 2.13A1 1 0 0 0 14 3v18a1 1 0 0 0 1.5.87l7-4a1 1 0 0 0 0-1.74l-7-4zM8 22a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v18a1 1 0 0 1-1 1z"/></svg>Tes années</h3>
+      <div class="scroll" id="lib"></div>
+    </div>
+  </aside>
+  <main id="main">
+    <div class="top">
+      <button class="circ" onclick="history.back()" title="Retour"><svg viewBox="0 0 16 16"><path d="M11.03.47a.75.75 0 0 1 0 1.06L4.56 8l6.47 6.47a.75.75 0 1 1-1.06 1.06L2.44 8 9.97.47a.75.75 0 0 1 1.06 0z"/></svg></button>
+      <button class="circ" onclick="history.forward()" title="Suivant"><svg viewBox="0 0 16 16"><path d="M4.97.47a.75.75 0 0 0 0 1.06L11.44 8l-6.47 6.47a.75.75 0 1 0 1.06 1.06L13.56 8 6.03.47a.75.75 0 0 0-1.06 0z"/></svg></button>
+      <label class="search"><svg viewBox="0 0 24 24"><path d="M10.53 3.5a7.03 7.03 0 1 0 0 14.06 7.03 7.03 0 0 0 0-14.06zm-9.03 7.03a9.03 9.03 0 1 1 16.13 5.58l4.65 4.66a1 1 0 0 1-1.41 1.41l-4.66-4.65A9.03 9.03 0 0 1 1.5 10.53z"/></svg><input id="q" placeholder="Rechercher un titre, un artiste, un album" autocomplete="off"></label>
+      <div class="period" id="period"></div>
+    </div>
+    <div class="mnav" id="mnav"></div>
+    <div class="chips" id="chipsY"></div>
+    <div class="chips" id="chipsM"></div>
+    <div id="view"></div>
+  </main>
+  <footer class="player box" id="player"></footer>
+</div>
+<div class="tip" id="tip"></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = n => Math.round(n).toLocaleString("fr-FR");
+const pct = (a, b) => b ? (a / b * 100).toLocaleString("fr-FR", {maximumFractionDigits: 1}) + " %" : "–";
+const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const MC = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const JOURS = ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
+const JC = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+function fmtH(sec) {
+  const h = Math.floor(sec / 3600), m = Math.round(sec % 3600 / 60);
+  if (h >= 100) return nf(h) + " h";
+  if (h) return h + " h " + String(m).padStart(2, "0");
+  if (sec < 60) return Math.round(sec) + " s";
+  return m + " min";
+}
+const fmtMS = s => Math.floor(s / 60) + ":" + String(Math.round(s % 60)).padStart(2, "0");
+const dOf = min => new Date(min * 60000);
+function fmtDay(day, wd) {
+  const d = new Date(day * 86400000);
+  return (wd ? JOURS[(day + 3) % 7] + " " : "") + d.getUTCDate() + " " + MOIS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+}
+const fmtTime = min => { const d = dOf(min); return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0"); };
+const fmtDate = (min, t) => fmtDay(Math.floor(min / 1440)) + (t ? " à " + fmtTime(min) : "");
+function hue(s) { let h = 0; s = String(s); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h) % 360; }
+function initials(s) { if (/^\d{4}$/.test(s)) return "’" + s.slice(2); if (s === "Tout") return "♫"; if (/^\d{1,2}$/.test(s)) return s; const w = String(s).replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/); return ((w[0] || "?")[0] + (w[1] ? w[1][0] : "")).toUpperCase(); }
+const cover = (name, cls = "") => `<div class="cv ${cls}" style="--h:${hue(name)}">${esc(initials(name))}</div>`;
+
+/* ---------- data ---------- */
+const D = JSON.parse(document.getElementById("data").textContent);
+const N = D.t.length;
+const TS = new Int32Array(N); { let a = 0; for (let i = 0; i < N; i++) { a += D.t[i]; TS[i] = a; } }
+const DUR = Int32Array.from(D.d), K = Int32Array.from(D.k), PL = Uint8Array.from(D.p), FL = Uint8Array.from(D.f), CO = Uint8Array.from(D.c), RS = Uint16Array.from(D.r);
+D.t = D.d = D.k = D.p = D.f = D.c = D.r = null;
+const NT = D.tracks.length, NA = D.artists.length, NAL = D.albums.length, NE = D.episodes.length, NS = D.shows.length;
+const tArt = Int32Array.from(D.tracks, t => t[1]), tAlb = Int32Array.from(D.tracks, t => t[2]);
+const bArt = Int32Array.from(D.albums, b => b[1]);
+const eShow = Int32Array.from(D.episodes, e => e[1]);
+const tName = k => D.tracks[k][0], aName = a => D.artists[a], bName = b => D.albums[b][0];
+const tSearch = D.tracks.map(t => (t[0] + " " + D.artists[t[1]] + " " + D.albums[t[2]][0]).toLowerCase());
+const eSearch = D.episodes.map(e => (e[0] + " " + D.shows[e[1]]).toLowerCase());
+const DAY = new Int32Array(N), YR = new Uint16Array(N), MO = new Uint8Array(N), MI = new Uint16Array(N);
+const Y0 = new Date(TS[0] * 60000).getUTCFullYear();
+{
+  let ld = -1, y = 0, m = 0;
+  for (let i = 0; i < N; i++) {
+    const day = Math.floor(TS[i] / 1440);
+    if (day !== ld) { const d = new Date(day * 86400000); y = d.getUTCFullYear(); m = d.getUTCMonth(); ld = day; }
+    DAY[i] = day; YR[i] = y; MO[i] = m; MI[i] = (y - Y0) * 12 + m;
+  }
+}
+const NM = MI[N - 1] + 1;
+const M0 = new Date(TS[0] * 60000).getUTCMonth();
+const miLabel = (mi, short) => (short ? MC : MOIS)[mi % 12] + " " + (Y0 + Math.floor(mi / 12));
+const YEARS = []; for (let y = Y0; y <= YR[N - 1]; y++) YEARS.push(y);
+const monthsWithData = {}; for (let i = 0; i < N; i++) (monthsWithData[YR[i]] ||= new Set()).add(MO[i] + 1);
+const tFirst = new Int32Array(NT).fill(-1), aFirst = new Int32Array(NA).fill(-1), tLast = new Int32Array(NT).fill(-1), aLast = new Int32Array(NA).fill(-1);
+for (let i = 0; i < N; i++) { const k = K[i]; if (k < 0 || DUR[i] < 30) continue; if (tFirst[k] < 0) tFirst[k] = i; tLast[k] = i; const a = tArt[k]; if (aFirst[a] < 0) aFirst[a] = i; aLast[a] = i; }
+const REASON = {trackdone:"Fin du titre précédent / fin naturelle", fwdbtn:"Bouton suivant", clickrow:"Clic sur le titre", appload:"Ouverture de l'appli", playbtn:"Bouton lecture", backbtn:"Bouton précédent", trackerror:"Erreur de lecture", unknown:"Inconnu", remote:"Autre appareil / télécommande", reconnect:"Reconnexion", endplay:"Arrêt de la lecture", logout:"Déconnexion", "unexpected-exit":"Appli fermée", "unexpected-exit-while-paused":"Appli fermée pendant une pause", "switched-to-video":"Passage en vidéo", "switched-to-audio":"Passage en audio"};
+const REND = {trackdone:"Écouté jusqu'au bout", fwdbtn:"Passé (bouton suivant)", backbtn:"Retour au précédent", endplay:"Arrêt de la lecture", logout:"Déconnexion", "unexpected-exit":"Appli fermée", "unexpected-exit-while-paused":"Appli fermée pendant une pause", remote:"Autre appareil", trackerror:"Erreur", unknown:"Inconnu", "switched-to-video":"Passage en vidéo", clickrow:"Clic sur un autre titre", playbtn:"Bouton lecture"};
+const FWD = D.reasons.indexOf("fwdbtn"), DONE = D.reasons.indexOf("trackdone");
+const COUNTRY = {FR:"France",PL:"Pologne",US:"États-Unis",MX:"Mexique",NL:"Pays-Bas",AE:"Émirats arabes unis",GB:"Royaume-Uni",CO:"Colombie",ES:"Espagne",IT:"Italie",DE:"Allemagne",BE:"Belgique",CH:"Suisse",PT:"Portugal"};
+
+/* ---------- state & routing ---------- */
+const S = {path: "/", y: 0, m: 0, metric: "plays", limit: 100, hq: ""};
+function parse() {
+  const h = decodeURI(location.hash.slice(1)) || "/";
+  const [p, q] = h.split("?");
+  const sp = new URLSearchParams(q || "");
+  S.path = p || "/"; S.y = +sp.get("y") || 0; S.m = S.y ? (+sp.get("m") || 0) : 0;
+  S.metric = sp.get("by") === "time" ? "time" : "plays";
+}
+function href(path = S.path, y = S.y, m = S.m, metric = S.metric) {
+  const sp = new URLSearchParams();
+  if (y) sp.set("y", y); if (y && m) sp.set("m", m); if (metric === "time") sp.set("by", "time");
+  const q = sp.toString();
+  return "#" + path + (q ? "?" + q : "");
+}
+function lb(v) { let lo = 0, hi = N; while (lo < hi) { const m = (lo + hi) >> 1; if (TS[m] < v) lo = m + 1; else hi = m; } return lo; }
+function rangeOf(y, m) {
+  if (!y) return [0, N];
+  const a = Date.UTC(y, m ? m - 1 : 0, 1) / 60000, b = m ? Date.UTC(y, m, 1) / 60000 : Date.UTC(y + 1, 0, 1) / 60000;
+  return [lb(a), lb(b)];
+}
+const range = () => rangeOf(S.y, S.m);
+const periodLabel = (y = S.y, m = S.m) => !y ? "Depuis le début" : m ? MOIS[m - 1][0].toUpperCase() + MOIS[m - 1].slice(1) + " " + y : String(y);
+const periodLong = () => !S.y ? `depuis ${MOIS[M0]} ${Y0}` : S.m ? `en ${MOIS[S.m - 1]} ${S.y}` : `en ${S.y}`;
+
+/* ---------- aggregation ---------- */
+const cache = new Map();
+function agg(lo, hi, noCache) {
+  const key = lo + ":" + hi;
+  if (!noCache && cache.has(key)) return cache.get(key);
+  const tp = new Uint32Array(NT), ts = new Float64Array(NT), ap = new Uint32Array(NA), as = new Float64Array(NA), bp = new Uint32Array(NAL), bs = new Float64Array(NAL);
+  const ep = new Uint32Array(NE), es = new Float64Array(NE), ss = new Float64Array(NS);
+  let sec = 0, plays = 0, msec = 0, psec = 0, streams = 0;
+  for (let i = lo; i < hi; i++) {
+    const k = K[i], d = DUR[i]; sec += d; streams++;
+    if (k >= 0) {
+      msec += d; ts[k] += d; const a = tArt[k], b = tAlb[k]; as[a] += d; bs[b] += d;
+      if (d >= 30) { tp[k]++; ap[a]++; bp[b]++; plays++; }
+    } else { const e = -1 - k; psec += d; es[e] += d; ss[eShow[e]] += d; if (d >= 30) ep[e]++; }
+  }
+  const r = {lo, hi, tp, ts, ap, as, bp, bs, ep, es, ss, sec, msec, psec, plays, streams, _s: {}};
+  r.sorted = (kind, metric = S.metric) => {
+    const key = kind + metric; if (r._s[key]) return r._s[key];
+    const [p, s, n] = kind === "t" ? [tp, ts, NT] : kind === "a" ? [ap, as, NA] : kind === "b" ? [bp, bs, NAL] : kind === "e" ? [ep, es, NE] : [null, ss, NS];
+    const v = metric === "time" || !p ? s : p;
+    const out = []; for (let i = 0; i < n; i++) if (v[i] > 0) out.push(i);
+    out.sort((x, y) => v[y] - v[x] || s[y] - s[x]);
+    return (r._s[key] = out);
+  };
+  r.count = kind => { const p = kind === "t" ? tp : kind === "a" ? ap : bp; let c = 0; for (let i = 0; i < p.length; i++) if (p[i]) c++; return c; };
+  if (!noCache) { if (cache.size > 40) cache.clear(); cache.set(key, r); }
+  return r;
+}
+function daysBetween(lo, hi) {
+  if (hi <= lo) return 0;
+  if (!S.y) return DAY[N - 1] - DAY[0] + 1;
+  const a = Math.floor(Date.UTC(S.y, S.m ? S.m - 1 : 0, 1) / 86400000), b = Math.floor((S.m ? Date.UTC(S.y, S.m, 1) : Date.UTC(S.y + 1, 0, 1)) / 86400000);
+  return Math.min(b, DAY[N - 1] + 1) - Math.max(a, DAY[0]);
+}
+
+/* ---------- components ---------- */
+function bars(items, {h = 190, fmt = fmtH} = {}) {
+  const max = Math.max(1, ...items.map(x => x.v));
+  return `<div class="bars" style="--h:${h}px">${items.map(x => {
+    const act = x.go ? `data-go="${x.go}"` : x.filter ? `data-filter="${x.filter}"` : "";
+    return `<div class="bar ${act ? "click" : ""}" ${act} data-tip="${esc(x.tip || (x.l + " · " + fmt(x.v)))}"><i class="${x.hl ? "hl" : ""}" style="height:${(x.v / max * 100).toFixed(2)}%"></i>${x.l ? `<span>${esc(x.l)}</span>` : ""}</div>`;
+  }).join("")}</div>`;
+}
+function hbars(items, fmt = fmtH, total) {
+  const max = Math.max(1, ...items.map(x => x.v));
+  return items.map(x => `<div class="hbar" ${x.go ? `data-go="${x.go}" style="cursor:pointer"` : ""}><span title="${esc(x.l)}">${esc(x.l)}</span><div class="tr"><i style="width:${(x.v / max * 100).toFixed(1)}%"></i></div><span class="num">${total ? pct(x.v, total) : fmt(x.v)}</span></div>`).join("");
+}
+function monthSeries(sec, opts = {}) {
+  const items = [];
+  for (let mi = 0; mi < sec.length; mi++) {
+    const y = Y0 + Math.floor(mi / 12), m = mi % 12 + 1;
+    items.push({v: sec[mi], l: m === 1 || mi === 0 ? String(y) : "", tip: miLabel(mi) + " · " + fmtH(sec[mi]) + (opts.plays ? " · " + nf(opts.plays[mi]) + " écoutes" : ""), filter: `${y}-${m}`, hl: S.y === y && (!S.m || S.m === m)});
+  }
+  return bars(items, {h: opts.h || 170});
+}
+function level(v, max) { if (!v) return 0; const r = Math.sqrt(v / max); return r > .75 ? 4 : r > .5 ? 3 : r > .25 ? 2 : 1; }
+function calendar(year, daySec) {
+  const start = Math.floor(Date.UTC(year, 0, 1) / 86400000), end = Math.floor(Date.UTC(year + 1, 0, 1) / 86400000);
+  const off = (start + 3) % 7; const cols = Math.ceil((off + end - start) / 7);
+  let max = 1; for (let d = start; d < end; d++) max = Math.max(max, daySec.get(d) || 0);
+  let cells = ""; for (let i = 0; i < off; i++) cells += `<div class="x"></div>`;
+  for (let d = start; d < end; d++) {
+    const v = daySec.get(d) || 0;
+    cells += `<div class="l${level(v, max)} ${v ? "click" : ""}" ${v ? `data-go="/day/${d}"` : ""} data-tip="${esc(fmtDay(d, true) + "\n" + (v ? fmtH(v) : "Aucune écoute"))}"></div>`;
+  }
+  let labels = ""; for (let m = 0; m < 12; m++) { const d = Math.floor(Date.UTC(year, m, 1) / 86400000); labels += `<span style="grid-column:${Math.floor((off + d - start) / 7) + 1}">${MC[m]}</span>`; }
+  return `<div class="calm" style="grid-template-columns:repeat(${cols},1fr)">${labels}</div><div class="cal" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div>
+  <div class="legend">Moins <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Plus</div>`;
+}
+const kpi = (label, val, sub, go) => `<div class="kpi ${go ? "click" : ""}" ${go ? `data-go="${go}"` : ""}><small>${label}</small><b>${val}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
+const artistLink = a => `<a data-go="/artist/${a}">${esc(aName(a))}</a>`;
+const albumLink = b => `<a data-go="/album/${b}">${esc(bName(b))}</a>`;
+function listHead(col3 = "Album") {
+  return `<div class="lh"><span class="num">#</span><span>Titre</span><span>${col3}</span><span class="num ${S.metric === "plays" ? "on" : ""}" data-metric="plays" data-tip="Trier par nombre d'écoutes (≥ 30 s)">Écoutes</span><span class="num ${S.metric === "time" ? "on" : ""}" data-metric="time" data-tip="Trier par temps d'écoute">Temps</span></div>`;
+}
+function trackRow(k, rank, A) {
+  return `<div class="row" data-go="/track/${k}"><span class="n">${rank}</span><div class="tt">${cover(bName(tAlb[k]))}<div><b>${esc(tName(k))}</b><span>${artistLink(tArt[k])}</span></div></div><span class="alb">${albumLink(tAlb[k])}</span><span class="num"><b>${nf(A.tp[k])}</b></span><span class="num">${fmtH(A.ts[k])}</span></div>`;
+}
+function artistRow(a, rank, A) {
+  return `<div class="row" data-go="/artist/${a}"><span class="n">${rank}</span><div class="tt">${cover(aName(a), "round")}<div><b>${esc(aName(a))}</b><span>Artiste</span></div></div><span class="alb"></span><span class="num"><b>${nf(A.ap[a])}</b></span><span class="num">${fmtH(A.as[a])}</span></div>`;
+}
+function albumRow(b, rank, A) {
+  return `<div class="row" data-go="/album/${b}"><span class="n">${rank}</span><div class="tt">${cover(bName(b))}<div><b>${esc(bName(b))}</b><span>${artistLink(bArt[b])}</span></div></div><span class="alb"></span><span class="num"><b>${nf(A.bp[b])}</b></span><span class="num">${fmtH(A.bs[b])}</span></div>`;
+}
+const metricTxt = () => S.metric === "time" ? "temps d'écoute" : "nombre d'écoutes";
+function aCard(a, rank, A) { return `<div class="card" data-go="/artist/${a}">${cover(aName(a), "round")}<b>${esc(aName(a))}</b><span><span class="rk">#${rank}</span> · ${S.metric === "time" ? fmtH(A.as[a]) : nf(A.ap[a]) + " écoutes"}</span></div>`; }
+function bCard(b, rank, A) { return `<div class="card" data-go="/album/${b}">${cover(bName(b))}<b>${esc(bName(b))}</b><span><span class="rk">#${rank}</span> · ${esc(aName(bArt[b]))}</span></div>`; }
+const metricChips = () => `<div class="subnav"><span class="chip sm ${S.metric === "plays" ? "on" : ""}" data-metric="plays">Par écoutes</span><span class="chip sm ${S.metric === "time" ? "on" : ""}" data-metric="time">Par temps d'écoute</span></div>`;
+const moreBtn = (shown, total) => shown < total ? `<div class="center"><button class="btn" data-more>Afficher plus (${nf(total - shown)} restants)</button></div>` : "";
+const emptyV = () => `<div class="empty">Aucune écoute sur cette période.</div>`;
+
+/* ---------- views ---------- */
+function vHome() {
+  const [lo, hi] = range(); if (hi <= lo) return emptyV();
+  const A = agg(lo, hi);
+  const nd = daysBetween(lo, hi);
+  const daySec = new Map(), dayTrack = new Map(); const active = new Set();
+  for (let i = lo; i < hi; i++) {
+    daySec.set(DAY[i], (daySec.get(DAY[i]) || 0) + DUR[i]); active.add(DAY[i]);
+    if (K[i] >= 0 && DUR[i] >= 30) { const key = DAY[i] * NT + K[i]; dayTrack.set(key, (dayTrack.get(key) || 0) + 1); }
+  }
+  let bestDay = 0, bestDaySec = 0; for (const [d, v] of daySec) if (v > bestDaySec) { bestDaySec = v; bestDay = d; }
+  let loopKey = 0, loopN = 0; for (const [k, v] of dayTrack) if (v > loopN) { loopN = v; loopKey = k; }
+  const loopDay = Math.floor(loopKey / NT), loopT = loopKey % NT;
+  let newT = 0, newA = 0; for (let k = 0; k < NT; k++) if (tFirst[k] >= lo && tFirst[k] < hi) newT++;
+  for (let a = 0; a < NA; a++) if (aFirst[a] >= lo && aFirst[a] < hi) newA++;
+  const ta = A.sorted("a"), tt = A.sorted("t"), tb = A.sorted("b");
+  const topA = ta[0];
+  let h = `<div class="hero" style="--h:${hue(aName(topA))}">${cover(S.y ? String(S.y) : "Tout", "")}<div><small>Récap</small><h1>${esc(periodLabel())}</h1><div class="meta">${fmtH(A.sec)} d'écoute · ${nf(A.plays)} écoutes · artiste n°1 : ${artistLink(topA)}</div></div></div>`;
+  h += `<div class="kpis">
+    ${kpi("Temps d'écoute", fmtH(A.sec), nf(A.sec / 60) + " minutes")}
+    ${kpi("Écoutes", nf(A.plays), nf(A.streams) + " lancements au total")}
+    ${kpi("Titres différents", nf(A.count("t")), nf(newT) + " découverts " + (S.y ? "sur la période" : "au total"))}
+    ${kpi("Artistes différents", nf(A.count("a")), nf(newA) + " découverts " + (S.y ? "sur la période" : "au total"))}
+    ${kpi("Par jour", fmtH(A.sec / Math.max(1, nd)), "en moyenne · " + nf(active.size) + " jours actifs sur " + nf(nd))}
+    ${kpi("Jour record", fmtH(bestDaySec), fmtDay(bestDay, true), "/day/" + bestDay)}
+    ${loopN ? kpi("Titre en boucle", loopN + " fois", esc(tName(loopT)) + " · " + fmtDay(loopDay), "/track/" + loopT) : ""}
+  </div>`;
+  if (!S.y) {
+    const ys = YEARS.map(y => { const [a, b] = rangeOf(y, 0); let s = 0; for (let i = a; i < b; i++) s += DUR[i]; return {v: s, l: String(y), filter: `${y}-0`}; });
+    const ms = new Float64Array(NM), mp = new Float64Array(NM); for (let i = 0; i < N; i++) { ms[MI[i]] += DUR[i]; if (DUR[i] >= 30) mp[MI[i]]++; }
+    h += `<div class="two" style="margin-top:14px"><div class="panel"><h4>Par année</h4>${bars(ys, {h: 170})}</div><div class="panel"><h4>Mois par mois <span class="note">· clique un mois pour l'ouvrir</span></h4>${monthSeries(ms, {plays: mp})}</div></div>`;
+  } else if (!S.m) {
+    const ms = new Float64Array(12); for (let i = lo; i < hi; i++) ms[MO[i]] += DUR[i];
+    h += `<div class="panel" style="margin-top:14px"><h4>Mois par mois</h4>${bars([...ms].map((v, m) => ({v, l: MC[m], filter: `${S.y}-${m + 1}`})), {h: 170})}</div>
+      <div class="panel" style="margin-top:14px"><h4>Chaque jour de ${S.y} <span class="note">· clique un jour pour voir tout ce que tu as écouté</span></h4>${calendar(S.y, daySec)}</div>`;
+  } else {
+    const nDays = new Date(Date.UTC(S.y, S.m, 0)).getUTCDate(), first = Math.floor(Date.UTC(S.y, S.m - 1, 1) / 86400000);
+    const items = []; for (let d = 0; d < nDays; d++) { const v = daySec.get(first + d) || 0; items.push({v, l: (d + 1) % 5 === 1 ? String(d + 1) : "", tip: fmtDay(first + d, true) + " · " + fmtH(v), go: v ? "/day/" + (first + d) : ""}); }
+    h += `<div class="panel" style="margin-top:14px"><h4>Jour par jour <span class="note">· clique un jour pour voir tout ce que tu as écouté</span></h4>${bars(items, {h: 190})}</div>`;
+  }
+  h += `<h2>Top artistes <span class="sub">par ${metricTxt()}</span><span class="more" data-go="/artists">Tout afficher</span></h2><div class="grid">${ta.slice(0, 6).map((a, i) => aCard(a, i + 1, A)).join("")}</div>`;
+  h += `<h2>Top titres<span class="more" data-go="/tracks">Tout afficher</span></h2><div class="list">${listHead()}${tt.slice(0, 10).map((k, i) => trackRow(k, i + 1, A)).join("")}</div>`;
+  h += `<h2>Top albums<span class="more" data-go="/albums">Tout afficher</span></h2><div class="grid">${tb.slice(0, 6).map((b, i) => bCard(b, i + 1, A)).join("")}</div>`;
+  if (S.y) {
+    const disc = tt.filter(k => tFirst[k] >= lo && tFirst[k] < hi).slice(0, 10);
+    if (disc.length) h += `<h2>Tes découvertes <span class="sub">titres écoutés pour la première fois ${periodLong()}</span></h2><div class="list">${listHead()}${disc.map((k, i) => trackRow(k, i + 1, A)).join("")}</div>`;
+    const discA = ta.filter(a => aFirst[a] >= lo && aFirst[a] < hi).slice(0, 6);
+    if (discA.length) h += `<h2>Nouveaux artistes <span class="sub">découverts ${periodLong()}</span></h2><div class="grid">${discA.map((a, i) => aCard(a, i + 1, A)).join("")}</div>`;
+  }
+  return h;
+}
+function vTop(kind) {
+  const [lo, hi] = range(); if (hi <= lo) return emptyV();
+  const A = agg(lo, hi), list = A.sorted(kind), shown = list.slice(0, S.limit);
+  const title = {t: "Top titres", a: "Top artistes", b: "Top albums"}[kind];
+  const row = kind === "t" ? trackRow : kind === "a" ? artistRow : albumRow;
+  return `<h2 style="margin-top:10px">${title} <span class="sub">${periodLabel()} · ${nf(list.length)} au total</span></h2>${metricChips()}
+    <div class="list">${listHead(kind === "t" ? "Album" : "")}${shown.map((x, i) => row(x, i + 1, A)).join("")}</div>${moreBtn(shown.length, list.length)}`;
+}
+function timelineFor(test) {
+  const ms = new Float64Array(NM), mp = new Float64Array(NM);
+  for (let i = 0; i < N; i++) if (test(i)) { ms[MI[i]] += DUR[i]; if (DUR[i] >= 30) mp[MI[i]]++; }
+  return `<div class="panel" style="margin-top:14px"><h4>Ton historique avec ${"{X}"} <span class="note">· toute la période, clique un mois pour filtrer</span></h4>${monthSeries(ms, {plays: mp, h: 150})}</div>`;
+}
+function vArtist(a) {
+  if (!(a >= 0 && a < NA)) return emptyV();
+  const [lo, hi] = range(); const A = agg(lo, hi);
+  const rank = A.sorted("a").indexOf(a) + 1;
+  const tr = A.sorted("t").filter(k => tArt[k] === a), al = A.sorted("b").filter(b => bArt[b] === a);
+  let allSec = 0, allP = 0; const allT = new Set();
+  for (let i = 0; i < N; i++) { const k = K[i]; if (k >= 0 && tArt[k] === a) { allSec += DUR[i]; if (DUR[i] >= 30) { allP++; allT.add(k); } } }
+  const f = aFirst[a], l = aLast[a];
+  let h = `<div class="hero" style="--h:${hue(aName(a))}">${cover(aName(a), "round")}<div><small>Artiste</small><h1>${esc(aName(a))}</h1><div class="meta">${rank ? `#${rank} de tes artistes ${periodLong()} · ` : ""}${nf(A.ap[a])} écoutes · ${fmtH(A.as[a])}</div></div></div>`;
+  h += `<div class="kpis">${kpi("Écoutes " + (S.y ? "(période)" : ""), nf(A.ap[a]), fmtH(A.as[a]))}${S.y ? kpi("Depuis le début", nf(allP), fmtH(allSec)) : ""}
+    ${kpi("Titres écoutés", nf(allT.size), "différents, depuis le début")}
+    ${f >= 0 ? kpi("Première écoute", fmtDate(TS[f]), esc(tName(K[f])), "/track/" + K[f]) : ""}
+    ${l >= 0 ? kpi("Dernière écoute", fmtDate(TS[l]), esc(tName(K[l])), "/track/" + K[l]) : ""}
+    ${kpi("Part de ton écoute", pct(A.as[a], A.msec), periodLabel())}</div>`;
+  h += timelineFor(i => K[i] >= 0 && tArt[K[i]] === a).replace("{X}", esc(aName(a)));
+  h += `<h2>Titres <span class="sub">${periodLabel()}</span></h2>${metricChips()}<div class="list">${listHead()}${tr.slice(0, S.limit).map((k, i) => trackRow(k, i + 1, A)).join("")}</div>${moreBtn(Math.min(S.limit, tr.length), tr.length)}`;
+  if (al.length) h += `<h2>Albums <span class="sub">${periodLabel()}</span></h2><div class="grid">${al.slice(0, 18).map((b, i) => bCard(b, i + 1, A)).join("")}</div>`;
+  if (!tr.length) h += `<p class="note" style="margin-top:10px">Pas d'écoute de cet artiste ${periodLong()}. Choisis « Tout » en haut pour voir tout l'historique.</p>`;
+  return h;
+}
+function playRows(idxs, withDate) {
+  return idxs.map(i => {
+    const k = K[i], d = DUR[i], re = D.reasons[RS[i] % 32];
+    const badges = (re === "fwdbtn" ? `<span class="badge sk">passé</span>` : "") + (FL[i] & 2 ? `<span class="badge">aléatoire</span>` : "") + (FL[i] & 4 ? `<span class="badge">hors ligne</span>` : "") + (FL[i] & 8 ? `<span class="badge">privé</span>` : "");
+    const when = withDate ? `<span class="n" style="text-align:left;font-size:12.5px">${fmtDate(TS[i])}<br>${fmtTime(TS[i])}</span>` : `<span class="n" style="text-align:left;font-size:13px">${fmtTime(TS[i])}</span>`;
+    if (k < 0) { const e = -1 - k; return `<div class="row hrow" data-go="/podcasts">${when}<div class="tt">${cover(D.shows[eShow[e]])}<div><b>${esc(D.episodes[e][0])}</b><span>${esc(D.shows[eShow[e]])} · podcast</span></div></div><span class="alb">${badges}</span><span class="num">${fmtMS(d)}</span><span class="num">${esc(D.plats[PL[i]])}</span></div>`; }
+    return `<div class="row hrow" data-go="/track/${k}">${when}<div class="tt">${cover(bName(tAlb[k]))}<div><b>${esc(tName(k))}</b><span>${artistLink(tArt[k])}</span></div></div><span class="alb">${albumLink(tAlb[k])}${badges}</span><span class="num" data-tip="Durée écoutée">${fmtMS(d)}</span><span class="num">${esc(D.plats[PL[i]])}${CO[i] && D.countries[CO[i]] !== "FR" ? " · " + esc(D.countries[CO[i]]) : ""}</span></div>`;
+  }).join("");
+}
+function vTrack(k) {
+  if (!(k >= 0 && k < NT)) return emptyV();
+  const [lo, hi] = range(); const A = agg(lo, hi);
+  const rank = A.sorted("t").indexOf(k) + 1;
+  let allP = 0, allS = 0, fwd = 0, n = 0; const perDay = new Map(); const mine = [];
+  for (let i = 0; i < N; i++) if (K[i] === k) { allS += DUR[i]; n++; if (DUR[i] >= 30) { allP++; perDay.set(DAY[i], (perDay.get(DAY[i]) || 0) + 1); } if (RS[i] % 32 === FWD) fwd++; if (i >= lo && i < hi) mine.push(i); }
+  let bd = 0, bn = 0; for (const [d, v] of perDay) if (v > bn) { bn = v; bd = d; }
+  const id = D.tracks[k][3], nm = tName(k);
+  let h = `<div class="hero" style="--h:${hue(bName(tAlb[k]))}">${cover(bName(tAlb[k]))}<div><small>Titre</small><h1>${esc(nm)}</h1><div class="meta">${artistLink(tArt[k])} · ${albumLink(tAlb[k])}${rank ? ` · #${rank} de tes titres ${periodLong()}` : ""}</div>
+    <a class="ext" href="https://open.spotify.com/track/${esc(id)}" target="_blank" rel="noopener">▶ Ouvrir dans Spotify</a></div></div>`;
+  h += `<div class="kpis">${kpi("Écoutes " + (S.y ? "(période)" : ""), nf(A.tp[k]), fmtH(A.ts[k]))}${S.y ? kpi("Depuis le début", nf(allP), fmtH(allS)) : ""}
+    ${tFirst[k] >= 0 ? kpi("Première écoute", fmtDate(TS[tFirst[k]]), fmtTime(TS[tFirst[k]]), "/day/" + DAY[tFirst[k]]) : ""}
+    ${tLast[k] >= 0 ? kpi("Dernière écoute", fmtDate(TS[tLast[k]]), fmtTime(TS[tLast[k]]), "/day/" + DAY[tLast[k]]) : ""}
+    ${bn ? kpi("Record en un jour", bn + " fois", fmtDay(bd), "/day/" + bd) : ""}
+    ${kpi("Passé", pct(fwd, n), "des lancements coupés avec « suivant »")}</div>`;
+  h += timelineFor(i => K[i] === k).replace("{X}", "ce titre");
+  const rev = mine.reverse();
+  h += `<h2>Tes écoutes <span class="sub">${periodLabel()} · ${nf(rev.length)} lancements</span></h2><div class="list">${playRows(rev.slice(0, S.limit), true)}</div>${moreBtn(Math.min(S.limit, rev.length), rev.length)}`;
+  return h;
+}
+function vAlbum(b) {
+  if (!(b >= 0 && b < NAL)) return emptyV();
+  const [lo, hi] = range(); const A = agg(lo, hi);
+  const tr = A.sorted("t").filter(k => tAlb[k] === b);
+  let h = `<div class="hero" style="--h:${hue(bName(b))}">${cover(bName(b))}<div><small>Album</small><h1>${esc(bName(b))}</h1><div class="meta">${artistLink(bArt[b])} · ${nf(A.bp[b])} écoutes · ${fmtH(A.bs[b])} ${periodLong()}</div></div></div>`;
+  h += timelineFor(i => K[i] >= 0 && tAlb[K[i]] === b).replace("{X}", "cet album");
+  h += `<h2>Titres <span class="sub">${periodLabel()}</span></h2>${metricChips()}<div class="list">${listHead()}${tr.map((k, i) => trackRow(k, i + 1, A)).join("")}</div>`;
+  if (!tr.length) h += `<p class="note">Pas d'écoute de cet album ${periodLong()}.</p>`;
+  return h;
+}
+function vDay(day) {
+  const lo = lb(day * 1440), hi = lb((day + 1) * 1440);
+  const A = agg(lo, hi, true);
+  const idx = []; for (let i = lo; i < hi; i++) idx.push(i);
+  const ta = A.sorted("a", "time");
+  const nav = `<div class="subnav"><span class="chip sm" data-go="/day/${day - 1}">← Jour précédent</span><span class="chip sm" data-go="/day/${day + 1}">Jour suivant →</span></div>`;
+  let h = `<div class="hero" style="--h:${hue(String(day))}">${cover(String(new Date(day * 86400000).getUTCDate()))}<div><small>Journée</small><h1>${fmtDay(day, true)}</h1><div class="meta">${fmtH(A.sec)} · ${nf(A.plays)} écoutes${ta.length ? " · surtout " + artistLink(ta[0]) : ""}</div></div></div>${nav}`;
+  if (!idx.length) return h + `<div class="empty">Aucune écoute ce jour-là.</div>`;
+  const hr = new Float64Array(24); for (const i of idx) hr[Math.floor(TS[i] % 1440 / 60)] += DUR[i];
+  h += `<div class="two"><div class="panel"><h4>Heure par heure</h4>${bars([...hr].map((v, i) => ({v, l: i % 3 ? "" : i + "h", tip: i + "h · " + fmtH(v)})), {h: 140})}</div>
+    <div class="panel"><h4>Artistes du jour</h4>${hbars(ta.slice(0, 8).map(a => ({l: aName(a), v: A.as[a], go: "/artist/" + a})))}</div></div>`;
+  h += `<h2>Tout ce que tu as écouté <span class="sub">dans l'ordre</span></h2><div class="list">${playRows(idx, false)}</div>`;
+  return h;
+}
+function vHistory() {
+  const [lo, hi] = range(); if (hi <= lo) return emptyV();
+  return `<h2 style="margin-top:10px">Historique d'écoute <span class="sub">${periodLabel()} · ${nf(hi - lo)} lancements</span></h2>
+    <div class="finput"><input id="hq" placeholder="Filtrer : titre, artiste, album…" value="${esc(S.hq)}"><label class="note"><input type="checkbox" id="hfull" ${S.hfull ? "checked" : ""}> Seulement les écoutes ≥ 30 s</label><label class="note"><input type="checkbox" id="hskip" ${S.hskip ? "checked" : ""}> Seulement les titres passés</label></div>
+    <div id="hlist" class="hist"></div>`;
+}
+function fillHistory() {
+  const box = $("#hlist"); if (!box) return;
+  const [lo, hi] = range(); const q = S.hq.trim().toLowerCase();
+  const out = []; let total = 0;
+  for (let i = hi - 1; i >= lo; i--) {
+    const k = K[i];
+    if (S.hfull && DUR[i] < 30) continue;
+    if (S.hskip && RS[i] % 32 !== FWD) continue;
+    if (q && !(k >= 0 ? tSearch[k] : eSearch[-1 - k]).includes(q)) continue;
+    total++; if (out.length < S.limit) out.push(i);
+  }
+  let h = "", cur = -1, grp = [];
+  const flush = () => { if (!grp.length) return; let s = 0; grp.forEach(i => s += DUR[i]); h += `<div class="day" data-go="/day/${cur}">${fmtDay(cur, true)} <span>${grp.length} lancements · ${fmtH(s)}</span></div><div class="list">${playRows(grp, false)}</div>`; grp = []; };
+  for (const i of out) { if (DAY[i] !== cur) { flush(); cur = DAY[i]; } grp.push(i); }
+  flush();
+  box.innerHTML = (total ? `<p class="note">${nf(total)} résultats</p>` : `<div class="empty">Aucun résultat.</div>`) + h + moreBtn(out.length, total);
+}
+function vHabits() {
+  const [lo, hi] = range(); if (hi <= lo) return emptyV();
+  const A = agg(lo, hi);
+  const grid = Array.from({length: 7}, () => new Float64Array(24)), hr = new Float64Array(24), wd = new Float64Array(7);
+  const pl = new Float64Array(D.plats.length), co = new Float64Array(D.countries.length);
+  const rsN = new Float64Array(D.reasons.length), reN = new Float64Array(D.reasons.length);
+  let fwd = 0, done = 0, shuf = 0, off = 0, inc = 0, mus = 0; const days = new Set();
+  for (let i = lo; i < hi; i++) {
+    const d = DUR[i], h = Math.floor(TS[i] % 1440 / 60), w = (DAY[i] + 3) % 7;
+    grid[w][h] += d; hr[h] += d; wd[w] += d; pl[PL[i]] += d; co[CO[i]] += d; days.add(DAY[i]);
+    const s = Math.floor(RS[i] / 32), e = RS[i] % 32; rsN[s]++; reN[e]++;
+    if (K[i] >= 0) { mus++; if (e === FWD) fwd++; if (e === DONE) done++; if (FL[i] & 2) shuf++; if (FL[i] & 4) off++; if (FL[i] & 8) inc++; }
+  }
+  const sd = [...days].sort((a, b) => a - b); let best = 0, bs = 0, run = 0, rs = 0;
+  for (let j = 0; j < sd.length; j++) { if (j && sd[j] === sd[j - 1] + 1) run++; else { run = 1; rs = sd[j]; } if (run > best) { best = run; bs = rs; } }
+  let gmax = 1; grid.forEach(r => r.forEach(v => gmax = Math.max(gmax, v)));
+  let heat = `<div></div>${[...Array(24)].map((_, i) => `<div class="hl">${i % 3 ? "" : i + "h"}</div>`).join("")}`;
+  for (let w = 0; w < 7; w++) { heat += `<div class="lb">${JC[w]}</div>`; for (let h = 0; h < 24; h++) heat += `<div class="l${level(grid[w][h], gmax)}" data-tip="${JOURS[w]} ${h}h–${h + 1}h\n${fmtH(grid[w][h])} au total"></div>`; }
+  const peakH = hr.indexOf(Math.max(...hr)), peakW = wd.indexOf(Math.max(...wd));
+  const nd = daysBetween(lo, hi);
+  const lens = []; for (let i = lo; i < hi; i++) if (K[i] >= 0 && DUR[i] >= 30) lens.push(DUR[i]);
+  const avg = lens.reduce((a, b) => a + b, 0) / Math.max(1, lens.length);
+  let h = `<h2 style="margin-top:10px">Tes habitudes <span class="sub">${periodLabel()}</span></h2>
+  <div class="kpis">${kpi("Heure préférée", peakH + "h – " + (peakH + 1) + "h", fmtH(hr[peakH]) + " sur ce créneau")}
+    ${kpi("Jour préféré", JOURS[peakW], fmtH(wd[peakW]))}
+    ${kpi("Jours actifs", nf(days.size), "sur " + nf(nd) + " (" + pct(days.size, nd) + ")")}
+    ${kpi("Plus longue série", best + " jours", best ? "du " + fmtDay(bs) + " au " + fmtDay(bs + best - 1) : "")}
+    ${kpi("Titres passés", pct(fwd, mus), nf(fwd) + " fois « suivant »")}
+    ${kpi("Écoutés en entier", pct(done, mus), nf(done) + " titres jusqu'au bout")}
+    ${kpi("Lecture aléatoire", pct(shuf, mus), "des lancements")}
+    ${kpi("Hors ligne", pct(off, mus), nf(off) + " lancements" + (inc ? " · " + nf(inc) + " en session privée" : ""))}
+    ${kpi("Durée moyenne", fmtMS(avg), "par écoute (≥ 30 s)")}
+    ${A.psec ? kpi("Podcasts", fmtH(A.psec), pct(A.psec, A.sec) + " de ton temps", "/podcasts") : ""}</div>
+  <div class="panel" style="margin-top:14px"><h4>Quand tu écoutes <span class="note">· jour × heure</span></h4><div class="heat">${heat}</div>
+    <div class="legend">Moins <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Plus</div></div>
+  <div class="two" style="margin-top:14px"><div class="panel"><h4>Par heure de la journée</h4>${bars([...hr].map((v, i) => ({v, l: i % 3 ? "" : i + "h", tip: i + "h – " + (i + 1) + "h · " + fmtH(v)})), {h: 160})}</div>
+    <div class="panel"><h4>Par jour de la semaine</h4>${bars([...wd].map((v, i) => ({v, l: JC[i], tip: JOURS[i] + " · " + fmtH(v)})), {h: 160})}</div></div>
+  <div class="three" style="margin-top:14px">
+    <div class="panel"><h4>Appareils</h4>${hbars([...pl].map((v, i) => ({l: D.plats[i], v})).filter(x => x.v).sort((a, b) => b.v - a.v), fmtH, A.sec)}</div>
+    <div class="panel"><h4>Pays</h4>${hbars([...co].map((v, i) => ({l: COUNTRY[D.countries[i]] || D.countries[i], v})).filter(x => x.v).sort((a, b) => b.v - a.v), fmtH, A.sec)}</div>
+    <div class="panel"><h4>Comment un titre se termine</h4>${hbars([...reN].map((v, i) => ({l: REND[D.reasons[i]] || D.reasons[i], v})).filter(x => x.v).sort((a, b) => b.v - a.v).slice(0, 7), nf, A.streams)}</div>
+  </div>
+  <div class="panel" style="margin-top:14px"><h4>Comment un titre démarre</h4>${hbars([...rsN].map((v, i) => ({l: REASON[D.reasons[i]] || D.reasons[i], v})).filter(x => x.v).sort((a, b) => b.v - a.v).slice(0, 8), nf, A.streams)}</div>`;
+  return h;
+}
+function vYears() {
+  let h = `<h2 style="margin-top:10px">Tes années <span class="sub">clique une année pour tout filtrer dessus</span></h2><div class="ycards">`;
+  for (const y of YEARS) {
+    const [lo, hi] = rangeOf(y, 0); if (hi <= lo) continue;
+    const A = agg(lo, hi), ta = A.sorted("a", "plays"), tt = A.sorted("t", "plays"), tb = A.sorted("b", "plays");
+    let nt = 0; for (let k = 0; k < NT; k++) if (tFirst[k] >= lo && tFirst[k] < hi) nt++;
+    const part = y === Y0 ? ` (dès ${MOIS[M0]})` : y === YR[N - 1] ? ` (jusqu'au ${fmtDay(DAY[N - 1])})` : "";
+    h += `<div class="ycard" style="--h:${hue(aName(ta[0]) + y)}" data-filter="${y}-0" data-path="/"><h3>${y}</h3><div class="big">${fmtH(A.sec)}</div><dl>
+      <dt>Écoutes</dt><dd>${nf(A.plays)}</dd><dt>Artiste n°1</dt><dd>${esc(aName(ta[0]))}</dd><dt>Titre n°1</dt><dd>${esc(tName(tt[0]))}</dd><dt>Album n°1</dt><dd>${esc(bName(tb[0]))}</dd>
+      <dt>Titres</dt><dd>${nf(A.count("t"))} différents</dd><dt>Nouveaux</dt><dd>${nf(nt)} titres découverts</dd><dt>Artistes</dt><dd>${nf(A.count("a"))} différents</dd></dl>${part ? `<p class="note" style="color:rgba(255,255,255,.7);margin-top:10px">Année partielle${part}</p>` : ""}</div>`;
+  }
+  h += `</div>`;
+  // number one of each month
+  const months = []; for (let mi = NM - 1; mi >= 0; mi--) {
+    const y = Y0 + Math.floor(mi / 12), m = mi % 12 + 1; if (S.y && S.y !== y) continue;
+    const [lo, hi] = rangeOf(y, m); if (hi <= lo) continue;
+    const A = agg(lo, hi, true); const ta = A.sorted("a", "plays"), tt = A.sorted("t", "plays");
+    months.push(`<tr class="click" data-filter="${y}-${m}" data-path="/"><td><b>${MOIS[m - 1]} ${y}</b></td><td>${fmtH(A.sec)}</td><td>${ta.length ? `<a data-go="/artist/${ta[0]}">${esc(aName(ta[0]))}</a> <span class="note">${nf(A.ap[ta[0]])}</span>` : ""}</td><td>${tt.length ? `<a data-go="/track/${tt[0]}">${esc(tName(tt[0]))}</a> <span class="note">${nf(A.tp[tt[0]])}×</span>` : ""}</td></tr>`);
+  }
+  h += `<h2>Ton n°1 de chaque mois <span class="sub">${S.y ? S.y : "depuis le début"} · par nombre d'écoutes</span></h2><div class="panel" style="overflow:auto"><table class="mtable"><thead><tr><th>Mois</th><th>Temps</th><th>Artiste n°1</th><th>Titre n°1</th></tr></thead><tbody>${months.join("")}</tbody></table></div>`;
+  // loyalty
+  const mask = new Uint32Array(NA), cnt = new Uint32Array(NA);
+  for (let i = 0; i < N; i++) { const k = K[i]; if (k >= 0 && DUR[i] >= 30) { const a = tArt[k]; mask[a] |= 1 << (YR[i] - Y0); cnt[a]++; } }
+  const pc = x => { let c = 0; while (x) { c += x & 1; x >>>= 1; } return c; };
+  const loyal = [...Array(NA).keys()].filter(a => cnt[a] >= 20).sort((a, b) => pc(mask[b]) - pc(mask[a]) || cnt[b] - cnt[a]).slice(0, 25);
+  h += `<h2>Tes fidèles <span class="sub">les artistes que tu écoutes depuis le plus d'années</span></h2><div class="panel" style="overflow:auto"><table class="mtable"><thead><tr><th>Artiste</th><th>Années</th><th>${YEARS.map(y => String(y).slice(2)).join(" · ")}</th><th>Écoutes</th></tr></thead><tbody>
+    ${loyal.map(a => `<tr class="click" data-go="/artist/${a}"><td><b>${esc(aName(a))}</b></td><td>${pc(mask[a])} / ${YEARS.length}</td><td><div class="dots">${YEARS.map(y => `<i class="${mask[a] >> (y - Y0) & 1 ? "on" : ""}" title="${y}"></i>`).join("")}</div></td><td>${nf(cnt[a])}</td></tr>`).join("")}</tbody></table></div>`;
+  return h;
+}
+function vPodcasts() {
+  const [lo, hi] = range(); const A = agg(lo, hi);
+  const sh = A.sorted("s", "time"), ep = A.sorted("e", "time");
+  if (!sh.length) return `<h2 style="margin-top:10px">Podcasts</h2><div class="empty">Aucun podcast écouté ${periodLong()}.</div>`;
+  return `<h2 style="margin-top:10px">Podcasts & vidéos <span class="sub">${periodLabel()} · ${fmtH(A.psec)}</span></h2>
+    <div class="grid">${sh.map(s => `<div class="card">${cover(D.shows[s])}<b>${esc(D.shows[s])}</b><span>${fmtH(A.ss[s])}</span></div>`).join("")}</div>
+    <h2>Épisodes</h2><div class="list">${ep.map((e, i) => `<a class="row" href="https://open.spotify.com/episode/${esc(D.episodes[e][2])}" target="_blank" rel="noopener"><span class="n">${i + 1}</span><div class="tt">${cover(D.shows[eShow[e]])}<div><b>${esc(D.episodes[e][0])}</b><span>${esc(D.shows[eShow[e]])}</span></div></div><span class="alb"></span><span class="num"><b>${nf(A.ep[e])}</b></span><span class="num">${fmtH(A.es[e])}</span></a>`).join("")}</div>`;
+}
+const allA = () => agg(0, N);
+function vSearch(q) {
+  q = q.trim().toLowerCase(); if (!q) return `<div class="empty">Tape quelque chose dans la barre de recherche.</div>`;
+  const A = allA();
+  const ar = A.sorted("a", "plays").filter(a => aName(a).toLowerCase().includes(q)).slice(0, 12);
+  const tr = A.sorted("t", "plays").filter(k => tSearch[k].includes(q)).slice(0, 30);
+  const al = A.sorted("b", "plays").filter(b => (bName(b) + " " + aName(bArt[b])).toLowerCase().includes(q)).slice(0, 12);
+  let h = `<h2 style="margin-top:10px">Résultats pour « ${esc(q)} » <span class="sub">sur tout ton historique</span></h2>`;
+  if (!ar.length && !tr.length && !al.length) return h + `<div class="empty">Rien trouvé.</div>`;
+  if (ar.length) h += `<h2>Artistes</h2><div class="grid">${ar.map(a => `<div class="card" data-go="/artist/${a}">${cover(aName(a), "round")}<b>${esc(aName(a))}</b><span>${nf(A.ap[a])} écoutes · ${fmtH(A.as[a])}</span></div>`).join("")}</div>`;
+  if (tr.length) h += `<h2>Titres</h2><div class="list">${listHead()}${tr.map((k, i) => trackRow(k, i + 1, A)).join("")}</div>`;
+  if (al.length) h += `<h2>Albums</h2><div class="grid">${al.map((b, i) => bCard(b, i + 1, A)).join("")}</div>`;
+  return h;
+}
+
+/* ---------- shell ---------- */
+const ICON = {
+  home: "M12.5 3.25a1 1 0 0 0-1 0L3 8.16V21h6v-7h6v7h6V8.16l-8.5-4.91z",
+  tracks: "M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z",
+  artists: "M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5z",
+  albums: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 13.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zm0-5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
+  history: "M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8H12z",
+  habits: "M3 13h4v8H3v-8zm7-6h4v14h-4V7zm7-4h4v18h-4V3z",
+  years: "M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z",
+  podcasts: "M12 1a9 9 0 0 0-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h3a3 3 0 0 0 3-3v-7a9 9 0 0 0-9-9z"
+};
+const NAV = [["/", "Accueil", "home"], ["/tracks", "Titres", "tracks"], ["/artists", "Artistes", "artists"], ["/albums", "Albums", "albums"], ["/history", "Historique", "history"], ["/habits", "Habitudes", "habits"], ["/years", "Années & évolution", "years"], ["/podcasts", "Podcasts", "podcasts"]];
+function shell() {
+  const base = "/" + (S.path.split("/")[1] || "");
+  const sec = base === "/artist" ? "/artists" : base === "/track" ? "/tracks" : base === "/album" ? "/albums" : base;
+  $("#nav").innerHTML = NAV.map(([p, l, ic]) => `<a class="${sec === p ? "on" : ""}" data-go="${p}"><svg viewBox="0 0 24 24"><path d="${ICON[ic]}"/></svg>${l}</a>`).join("");
+  $("#mnav").innerHTML = NAV.map(([p, l]) => `<span class="chip ${sec === p ? "on" : ""}" data-go="${p}">${l}</span>`).join("");
+  const yS = YEARS.map(y => { const [a, b] = rangeOf(y, 0); let s = 0; for (let i = a; i < b; i++) s += DUR[i]; return s; });
+  $("#lib").innerHTML = `<div class="yr ${!S.y ? "on" : ""}" data-filter="0-0">${cover("Tout", "")}<div><b>Depuis le début</b><span>${fmtH(allA().sec)} · ${YEARS.length} ans</span></div></div>` +
+    YEARS.slice().reverse().map(y => `<div class="yr ${S.y === y ? "on" : ""}" data-filter="${y}-0">${cover(String(y))}<div><b>${y}</b><span>${fmtH(yS[y - Y0])}</span></div></div>`).join("");
+  const showChips = !["/day", "/search"].includes(base) && base !== "/years";
+  $("#chipsY").innerHTML = showChips ? `<span class="chip ${!S.y ? "on" : ""}" data-filter="0-0">Tout</span>` + YEARS.map(y => `<span class="chip ${S.y === y ? "on" : ""}" data-filter="${y}-0">${y}</span>`).join("") : "";
+  $("#chipsM").innerHTML = showChips && S.y ? `<span class="chip sm ${!S.m ? "on" : ""}" data-filter="${S.y}-0">Toute l'année</span>` + [...Array(12)].map((_, i) => monthsWithData[S.y]?.has(i + 1) ? `<span class="chip sm ${S.m === i + 1 ? "on" : ""}" data-filter="${S.y}-${i + 1}">${MC[i]}</span>` : "").join("") : "";
+  $("#chipsY").style.display = showChips ? "" : "none"; $("#chipsM").style.display = showChips && S.y ? "" : "none";
+  const [lo, hi] = range();
+  $("#period").innerHTML = `Période : <b>${esc(periodLabel())}</b>`;
+  // player bar: last play of the period
+  let i = hi - 1; while (i >= lo && K[i] < 0) i--;
+  if (i >= lo) {
+    const k = K[i];
+    $("#player").innerHTML = `<div class="tt" data-go="/track/${k}" style="cursor:pointer">${cover(bName(tAlb[k]))}<div><b>${esc(tName(k))}</b><span>${artistLink(tArt[k])}</span></div></div>
+      <div class="mid"><div class="ctrl"><svg viewBox="0 0 16 16"><path d="M13.15.35a.5.5 0 0 1 .7 0l2 2a.5.5 0 0 1 0 .7l-2 2a.5.5 0 0 1-.7-.7L14.29 3H12.5a2.5 2.5 0 0 0-2.1 1.14L5.6 11.86A3.5 3.5 0 0 1 2.66 13.5H.5a.5.5 0 0 1 0-1h2.16a2.5 2.5 0 0 0 2.1-1.14L9.56 4.64A3.5 3.5 0 0 1 12.5 3h1.79l-1.14-1.15a.5.5 0 0 1 0-.7z"/></svg><svg viewBox="0 0 16 16"><path d="M3.3 1a.7.7 0 0 1 .7.7v5.15l9.95-5.75a.7.7 0 0 1 1.05.6v12.6a.7.7 0 0 1-1.05.6L4 9.15v5.15a.7.7 0 0 1-1.4 0V1.7a.7.7 0 0 1 .7-.7z"/></svg>
+      <a class="play" href="https://open.spotify.com/track/${esc(D.tracks[k][3])}" target="_blank" rel="noopener" title="Ouvrir dans Spotify"><svg viewBox="0 0 16 16"><path d="M3 1.71a.7.7 0 0 1 1.05-.6l9.9 5.71a.7.7 0 0 1 0 1.2l-9.9 5.72A.7.7 0 0 1 3 13.14V1.71z"/></svg></a>
+      <svg viewBox="0 0 16 16"><path d="M12.7 1a.7.7 0 0 0-.7.7v5.15L2.05 1.1A.7.7 0 0 0 1 1.7v12.6a.7.7 0 0 0 1.05.6L12 9.15v5.15a.7.7 0 0 0 1.4 0V1.7a.7.7 0 0 0-.7-.7z"/></svg><svg viewBox="0 0 16 16"><path d="M0 4.75A3.75 3.75 0 0 1 3.75 1h8.5A3.75 3.75 0 0 1 16 4.75v5a3.75 3.75 0 0 1-3.75 3.75H9.81l1 1.01a.75.75 0 0 1-1.06 1.06L7.25 13.06l2.5-2.5a.75.75 0 1 1 1.06 1.06l-1 1h2.44a2.25 2.25 0 0 0 2.25-2.25v-5a2.25 2.25 0 0 0-2.25-2.25h-8.5A2.25 2.25 0 0 0 1.5 4.75v5A2.25 2.25 0 0 0 3.75 12H5v1.5H3.75A3.75 3.75 0 0 1 0 9.75v-5z"/></svg></div>
+      <div class="prog"><span>${fmtMS(DUR[i])}</span><div class="tr"><i style="width:100%"></i></div><span>${fmtMS(DUR[i])}</span></div></div>
+      <div class="rt">Dernière écoute ${S.y ? "de la période" : ""}<br><b>${fmtDate(TS[i], true)}</b></div>`;
+  } else $("#player").innerHTML = `<div class="note" style="padding-left:10px">Aucune écoute sur cette période</div>`;
+}
+function render(scroll) {
+  const p = S.path.split("/"), base = "/" + (p[1] || ""), id = +p[2];
+  let html;
+  switch (base) {
+    case "/": html = vHome(); break;
+    case "/tracks": html = vTop("t"); break;
+    case "/artists": html = vTop("a"); break;
+    case "/albums": html = vTop("b"); break;
+    case "/artist": html = vArtist(id); break;
+    case "/track": html = vTrack(id); break;
+    case "/album": html = vAlbum(id); break;
+    case "/day": html = vDay(id); break;
+    case "/history": html = vHistory(); break;
+    case "/habits": html = vHabits(); break;
+    case "/years": html = vYears(); break;
+    case "/podcasts": html = vPodcasts(); break;
+    case "/search": html = vSearch(decodeURIComponent(p.slice(2).join("/"))); break;
+    default: html = vHome();
+  }
+  shell();
+  $("#view").innerHTML = html;
+  if (base === "/history") { fillHistory(); bindHistory(); }
+  if (scroll) $("#main").scrollTop = 0;
+}
+function bindHistory() {
+  let t; $("#hq").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { S.hq = e.target.value; S.limit = 100; fillHistory(); }, 150); });
+  $("#hfull").addEventListener("change", e => { S.hfull = e.target.checked; S.limit = 100; fillHistory(); });
+  $("#hskip").addEventListener("change", e => { S.hskip = e.target.checked; S.limit = 100; fillHistory(); });
+}
+document.addEventListener("click", e => {
+  const more = e.target.closest("[data-more]");
+  if (more) { S.limit += 200; if (S.path === "/history") fillHistory(); else render(false); return; }
+  const met = e.target.closest("[data-metric]");
+  if (met) { location.hash = href(S.path, S.y, S.m, met.dataset.metric); return; }
+  const el = e.target.closest("[data-go],[data-filter]");
+  if (!el) return;
+  if (el.tagName === "A" && el.getAttribute("href")) return;
+  e.preventDefault();
+  if (el.dataset.go !== undefined) { if (el.dataset.go) location.hash = href(el.dataset.go); return; }
+  const [y, m] = el.dataset.filter.split("-").map(Number);
+  let path = el.dataset.path || S.path;
+  if (/^\/(day|search)/.test(path)) path = "/";
+  location.hash = href(path, y, m);
+});
+window.addEventListener("hashchange", () => { parse(); S.limit = 100; render(true); });
+let qt; $("#q").addEventListener("input", e => {
+  clearTimeout(qt); qt = setTimeout(() => {
+    const v = e.target.value.trim(); const target = href("/search/" + encodeURIComponent(v));
+    if (!v) { if (S.path.startsWith("/search")) history.back(); return; }
+    if (S.path.startsWith("/search")) history.replaceState(null, "", target), parse(), render(false); else location.hash = target;
+  }, 200);
+});
+const tip = $("#tip");
+document.addEventListener("mouseover", e => { const el = e.target.closest("[data-tip]"); if (el) { tip.textContent = el.dataset.tip; tip.style.display = "block"; } else tip.style.display = "none"; });
+document.addEventListener("mousemove", e => { if (tip.style.display === "block") { const w = tip.offsetWidth; tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px"; tip.style.top = (e.clientY + 16) + "px"; } });
+parse(); render(true);
+</script>
+</body>
+</html>

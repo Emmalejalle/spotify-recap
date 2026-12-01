@@ -1,0 +1,22 @@
+# deps & build
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# données personnelles : ne jamais commit
+*.zip
+Streaming_History*.json
+StreamingHistory*.json
+my_spotify_data/
+Spotify Extended Streaming History/
+
+# divers
+.env*
+.DS_Store
+coverage/
+
+# …sauf le jeu de données fictif des tests
+!tests/fixtures/
+!tests/fixtures/*.json
