@@ -13,6 +13,14 @@ export function normalizeText(s: string): string {
     .trim();
 }
 
+/** Tous les mots de la requête (déjà normalisée) apparaissent dans le texte, dans n'importe quel ordre. */
+export function matchesAll(text: string, words: string[]): boolean {
+  for (const w of words) if (!text.includes(w)) return false;
+  return true;
+}
+
+export const queryWords = (normalizedQuery: string): string[] => normalizedQuery.split(" ").filter(Boolean);
+
 export interface SearchTexts {
   tracks: string[];
   episodes: string[];
@@ -50,8 +58,9 @@ export function filterHistory(ix: StatsIndex, lo: number, hi: number, f: History
     let episodeOk: Uint8Array | null = null;
     if (q) {
       const texts = searchTexts(ix);
-      trackOk = Uint8Array.from(texts.tracks, (t) => (t.includes(q) ? 1 : 0));
-      episodeOk = Uint8Array.from(texts.episodes, (t) => (t.includes(q) ? 1 : 0));
+      const words = queryWords(q);
+      trackOk = Uint8Array.from(texts.tracks, (t) => (matchesAll(t, words) ? 1 : 0));
+      episodeOk = Uint8Array.from(texts.episodes, (t) => (matchesAll(t, words) ? 1 : 0));
     }
 
     const out: number[] = [];

@@ -1,6 +1,6 @@
 import { aggregate, ranked, type Aggregate, type EntityKind } from "./aggregate";
 import { memo, type StatsIndex } from "./derive";
-import { normalizeText, searchTexts } from "./history";
+import { matchesAll, normalizeText, queryWords, searchTexts } from "./history";
 
 export interface SearchResults {
   artists: number[];
@@ -44,10 +44,11 @@ export function globalSearch(ix: StatsIndex, query: string): SearchResults {
     const A = aggregate(ix, 0, ix.n);
     const { tracks } = searchTexts(ix);
     const { artists, albums } = artistAndAlbumTexts(ix);
+    const words = queryWords(q);
     const pick = (ids: Int32Array, text: string[], limit: number, keep = (_: number) => true) => {
       const out: number[] = [];
       for (const id of ids) {
-        if (keep(id) && text[id].includes(q)) {
+        if (keep(id) && matchesAll(text[id], words)) {
           out.push(id);
           if (out.length >= limit) break;
         }

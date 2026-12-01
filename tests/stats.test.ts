@@ -193,6 +193,7 @@ describe("historique et page jour", () => {
     expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, q: "lumieres" }))).toEqual([6, 1, 0]);
     expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, q: "SERRE" }))).toEqual([7, 3, 2]);
     expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, q: "imaginaire" }))).toEqual([5, 4]);
+    expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, q: "bleues minuit" }))).toEqual([6, 0]);
     expect(Array.from(filterHistory(ix, 0, ix.n, { ...none, q: "minuit", skippedOnly: true }))).toEqual([]);
     // période
     const [lo, hi] = rangeOf(ix, { y: 2024, m: 3 });
@@ -311,6 +312,10 @@ describe("recherche globale", () => {
     // classés par écoutes depuis le début : Orchidée (2) avant Serre Chaude (1)
     expect(globalSearch(ix, "NOVA")).toEqual({ artists: [1], tracks: [2, 3], albums: [1] });
     expect(globalSearch(ix, "orchidée").tracks).toEqual([2]);
+    // plusieurs mots, dans n'importe quel ordre, répartis entre titre et artiste
+    expect(globalSearch(ix, "orchidee nova").tracks).toEqual([2]);
+    expect(globalSearch(ix, "orchid nova").tracks).toEqual([2, 3]); // « Nova Orchid » couvre les deux
+    expect(globalSearch(ix, "nova minuit").tracks).toEqual([]);
     expect(globalSearch(ix, "   ")).toEqual({ artists: [], tracks: [], albums: [] });
     expect(globalSearch(ix, "introuvable")).toEqual({ artists: [], tracks: [], albums: [] });
   });
