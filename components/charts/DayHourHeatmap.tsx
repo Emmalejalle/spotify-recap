@@ -35,7 +35,7 @@ export function DayHourHeatmap({ grid, format }: { grid: Float64Array; format: (
         <svg
           viewBox={`0 0 ${width} ${height}`}
           width="100%"
-          className="block min-w-[480px]"
+          className="block min-w-[300px]"
           onMouseLeave={() => setHover(null)}
           role="img"
           aria-label="Temps d’écoute par jour de la semaine et par heure"

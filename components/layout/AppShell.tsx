@@ -32,6 +32,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <>
+      <a
+        href="#contenu"
+        className="sr-only z-50 rounded-full bg-accent px-4 py-2 font-bold text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Aller au contenu
+      </a>
       <div className="flex gap-2 pb-16 md:p-2 md:pb-[92px]">
         <Sidebar />
         <main className="min-h-[calc(100dvh-64px)] min-w-0 flex-1 bg-panel md:min-h-[calc(100dvh-100px)] md:rounded-panel">
@@ -42,7 +48,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               re-déposer le fichier au prochain chargement.
             </p>
           )}
-          <div className="px-4 pt-2 pb-10 md:px-6">{children}</div>
+          <div id="contenu" tabIndex={-1} className="px-4 pt-2 pb-10 outline-none md:px-6">
+            {children}
+          </div>
           <Footer />
         </main>
       </div>

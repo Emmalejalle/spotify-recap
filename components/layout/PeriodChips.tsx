@@ -23,7 +23,7 @@ export function PeriodChips() {
 
   return (
     <div className="flex flex-col gap-1 px-4 pb-2.5 md:px-6">
-      <div className="flex gap-2 overflow-x-auto md:flex-wrap">
+      <div className="no-scrollbar flex gap-2 overflow-x-auto md:flex-wrap">
         <Link href={withPeriod({ y: 0, m: 0 })} className={chip(!period.y)}>
           Tout
         </Link>
@@ -34,7 +34,7 @@ export function PeriodChips() {
         ))}
       </div>
       {months && (
-        <div className="flex gap-2 overflow-x-auto pt-1 md:flex-wrap">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto pt-1 md:flex-wrap">
           <Link href={withPeriod({ y: period.y, m: 0 })} className={chip(!period.m, true)}>
             Toute l’année
           </Link>

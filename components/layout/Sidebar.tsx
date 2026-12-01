@@ -46,7 +46,7 @@ export function Sidebar() {
             <span className="block text-xs text-muted">ton historique d’écoute</span>
           </span>
         </Link>
-        <nav className="px-2.5 pt-2 pb-3.5">
+        <nav aria-label="Navigation principale" className="px-2.5 pt-2 pb-3.5">
           {NAV.map((item) => (
             <Link
               key={item.href}

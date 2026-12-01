@@ -116,7 +116,11 @@ export function PlayList({ indices, withDate }: { indices: ArrayLike<number>; wi
           {cover}
           <div className="min-w-0">
             <p className="truncate text-[15px] font-medium">{title}</p>
-            <p className="truncate text-[13px] text-muted">{subtitle}</p>
+            <p className="truncate text-[13px] text-muted">
+              {subtitle}
+              {/* Sur mobile la colonne des badges est masquée : on les garde sous le titre. */}
+              <span className="md:hidden">{badges}</span>
+            </p>
           </div>
         </div>
         <span className="hidden truncate text-muted md:block">{third}</span>

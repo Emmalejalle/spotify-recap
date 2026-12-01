@@ -33,5 +33,5 @@ export function StatCard({ label, value, sub, href }: Props) {
 }
 
 export function StatGrid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">{children}</div>;
+  return <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">{children}</div>;
 }

@@ -128,3 +128,11 @@ body {
   font-size: 14px;
   line-height: 1.45;
 }
+
+/* Rangées défilantes (chips, navigation mobile) : défilement au doigt, sans barre visible. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
