@@ -16,6 +16,47 @@
   --palette-on-accent: #000000;
   --palette-danger: #ff8a80;
   --palette-track: #4d4d4d;
+  --palette-tooltip: #282828;
+  --palette-heat-1: color-mix(in srgb, var(--palette-accent) 22%, var(--palette-elev));
+  --palette-heat-2: color-mix(in srgb, var(--palette-accent) 45%, var(--palette-elev));
+  --palette-heat-3: color-mix(in srgb, var(--palette-accent) 70%, var(--palette-elev));
+  --palette-cover-text: rgb(255 255 255 / 0.92);
+  --palette-scrim: rgb(0 0 0 / 0.7);
+  --palette-topbar: rgb(18 18 18 / 0.92);
+
+  /* Pochettes générées : dégradé choisi par hash du nom. */
+  --palette-cover-0-a: hsl(0 62% 48%);
+  --palette-cover-0-b: hsl(50 58% 24%);
+  --palette-cover-1-a: hsl(22 62% 48%);
+  --palette-cover-1-b: hsl(72 58% 24%);
+  --palette-cover-2-a: hsl(45 62% 48%);
+  --palette-cover-2-b: hsl(95 58% 24%);
+  --palette-cover-3-a: hsl(68 62% 48%);
+  --palette-cover-3-b: hsl(118 58% 24%);
+  --palette-cover-4-a: hsl(90 62% 48%);
+  --palette-cover-4-b: hsl(140 58% 24%);
+  --palette-cover-5-a: hsl(112 62% 48%);
+  --palette-cover-5-b: hsl(162 58% 24%);
+  --palette-cover-6-a: hsl(135 62% 48%);
+  --palette-cover-6-b: hsl(185 58% 24%);
+  --palette-cover-7-a: hsl(158 62% 48%);
+  --palette-cover-7-b: hsl(208 58% 24%);
+  --palette-cover-8-a: hsl(180 62% 48%);
+  --palette-cover-8-b: hsl(230 58% 24%);
+  --palette-cover-9-a: hsl(202 62% 48%);
+  --palette-cover-9-b: hsl(252 58% 24%);
+  --palette-cover-10-a: hsl(225 62% 48%);
+  --palette-cover-10-b: hsl(275 58% 24%);
+  --palette-cover-11-a: hsl(248 62% 48%);
+  --palette-cover-11-b: hsl(298 58% 24%);
+  --palette-cover-12-a: hsl(270 62% 48%);
+  --palette-cover-12-b: hsl(320 58% 24%);
+  --palette-cover-13-a: hsl(292 62% 48%);
+  --palette-cover-13-b: hsl(342 58% 24%);
+  --palette-cover-14-a: hsl(315 62% 48%);
+  --palette-cover-14-b: hsl(5 58% 24%);
+  --palette-cover-15-a: hsl(338 62% 48%);
+  --palette-cover-15-b: hsl(28 58% 24%);
 }
 
 @theme inline {
@@ -33,9 +74,52 @@
   --color-on-accent: var(--palette-on-accent);
   --color-danger: var(--palette-danger);
   --color-track: var(--palette-track);
+  --color-tooltip: var(--palette-tooltip);
+  --color-heat-1: var(--palette-heat-1);
+  --color-heat-2: var(--palette-heat-2);
+  --color-heat-3: var(--palette-heat-3);
+  --color-cover-text: var(--palette-cover-text);
+  --color-scrim: var(--palette-scrim);
+  --color-topbar: var(--palette-topbar);
+  --color-cover-0-a: var(--palette-cover-0-a);
+  --color-cover-0-b: var(--palette-cover-0-b);
+  --color-cover-1-a: var(--palette-cover-1-a);
+  --color-cover-1-b: var(--palette-cover-1-b);
+  --color-cover-2-a: var(--palette-cover-2-a);
+  --color-cover-2-b: var(--palette-cover-2-b);
+  --color-cover-3-a: var(--palette-cover-3-a);
+  --color-cover-3-b: var(--palette-cover-3-b);
+  --color-cover-4-a: var(--palette-cover-4-a);
+  --color-cover-4-b: var(--palette-cover-4-b);
+  --color-cover-5-a: var(--palette-cover-5-a);
+  --color-cover-5-b: var(--palette-cover-5-b);
+  --color-cover-6-a: var(--palette-cover-6-a);
+  --color-cover-6-b: var(--palette-cover-6-b);
+  --color-cover-7-a: var(--palette-cover-7-a);
+  --color-cover-7-b: var(--palette-cover-7-b);
+  --color-cover-8-a: var(--palette-cover-8-a);
+  --color-cover-8-b: var(--palette-cover-8-b);
+  --color-cover-9-a: var(--palette-cover-9-a);
+  --color-cover-9-b: var(--palette-cover-9-b);
+  --color-cover-10-a: var(--palette-cover-10-a);
+  --color-cover-10-b: var(--palette-cover-10-b);
+  --color-cover-11-a: var(--palette-cover-11-a);
+  --color-cover-11-b: var(--palette-cover-11-b);
+  --color-cover-12-a: var(--palette-cover-12-a);
+  --color-cover-12-b: var(--palette-cover-12-b);
+  --color-cover-13-a: var(--palette-cover-13-a);
+  --color-cover-13-b: var(--palette-cover-13-b);
+  --color-cover-14-a: var(--palette-cover-14-a);
+  --color-cover-14-b: var(--palette-cover-14-b);
+  --color-cover-15-a: var(--palette-cover-15-a);
+  --color-cover-15-b: var(--palette-cover-15-b);
 
   --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --radius-panel: 8px;
+}
+
+html {
+  color-scheme: dark;
 }
 
 html,

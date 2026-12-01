@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { browserTimeZone } from "@/lib/parse/time";
 import type { Dataset, ImportProgress, ImportSummary } from "@/lib/parse/types";
-import type { WorkerRequest, WorkerResponse } from "@/lib/parse/worker";
+import type { WorkerRequest, WorkerResponse } from "@/lib/parse/messages";
+import { buildIndex, type StatsIndex } from "@/lib/stats/derive";
 import { clearDataset, loadDataset, saveDataset } from "./persist";
 
 type Status = "loading" | "empty" | "importing" | "ready";
@@ -11,6 +12,8 @@ type Status = "loading" | "empty" | "importing" | "ready";
 interface DataContextValue {
   status: Status;
   dataset: Dataset | null;
+  /** Index dérivé, calculé une fois par dataset. */
+  index: StatsIndex | null;
   progress: ImportProgress | null;
   error: string | null;
   summary: ImportSummary | null;
@@ -31,6 +34,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [summary, setSummary] = useState<ImportSummary | null>(null);
   const [persistFailed, setPersistFailed] = useState(false);
   const workerRef = useRef<Worker | null>(null);
+  const index = useMemo(() => (dataset ? buildIndex(dataset) : null), [dataset]);
 
   useEffect(() => {
     let alive = true;
@@ -114,7 +118,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   return (
     <DataContext.Provider
-      value={{ status, dataset, progress, error, summary, persistFailed, importFiles, cancelImport, clear }}
+      value={{ status, dataset, index, progress, error, summary, persistFailed, importFiles, cancelImport, clear }}
     >
       {children}
     </DataContext.Provider>

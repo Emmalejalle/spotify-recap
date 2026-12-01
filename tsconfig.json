@@ -38,6 +38,8 @@
   ],
   "exclude": [
     "node_modules",
-    "reference"
+    "reference",
+    "out",
+    ".next"
   ]
 }

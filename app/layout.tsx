@@ -1,24 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
-import { Footer } from "@/components/layout/Footer";
+import { Suspense, type ReactNode } from "react";
+import { AppShell } from "@/components/layout/AppShell";
 import { DataProvider } from "@/lib/store/DataProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Spotify Recap – ton historique d’écoute",
+  title: "Recap – ton historique d’écoute Spotify",
   description:
     "Explore ton historique d’écoute Spotify complet. Tout est calculé dans ton navigateur : aucune donnée envoyée.",
 };
 
-export const viewport: Viewport = { themeColor: "#000000" };
+export const viewport: Viewport = { themeColor: "black" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
-      <body className="flex min-h-dvh flex-col">
+      <body>
         <DataProvider>
-          <main className="flex-1">{children}</main>
-          <Footer />
+          {/* useSearchParams (période dans l'URL) exige une frontière Suspense en export statique */}
+          <Suspense fallback={<p className="p-10 text-center text-muted">Chargement…</p>}>
+            <AppShell>{children}</AppShell>
+          </Suspense>
         </DataProvider>
       </body>
     </html>

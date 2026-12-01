@@ -1,15 +1,6 @@
-import { datasetBuffers, importFiles, type InputFile } from "./pipeline";
-import { ImportError, type Dataset, type ImportProgress, type ImportSummary } from "./types";
-
-export interface WorkerRequest {
-  files: InputFile[];
-  tz: string;
-}
-
-export type WorkerResponse =
-  | ({ type: "progress" } & ImportProgress)
-  | { type: "done"; dataset: Dataset; summary: ImportSummary }
-  | { type: "error"; message: string };
+import type { WorkerRequest, WorkerResponse } from "./messages";
+import { datasetBuffers, importFiles } from "./pipeline";
+import { ImportError } from "./types";
 
 const send = (msg: WorkerResponse, transfer: Transferable[] = []) => self.postMessage(msg, { transfer });
 
