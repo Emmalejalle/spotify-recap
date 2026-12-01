@@ -47,6 +47,7 @@ export function HistoryView() {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Filtrer : titre, artiste, album, podcast…"
           aria-label="Filtrer l’historique"
+          spellCheck={false}
           className="w-full rounded border border-transparent bg-elev px-3 py-2.5 outline-none placeholder:text-muted focus:border-dim sm:w-80"
         />
         <Check checked={playsOnly} onChange={setPlaysOnly}>

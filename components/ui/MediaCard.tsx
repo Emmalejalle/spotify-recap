@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 import { Cover } from "./Cover";
 
 interface Props {
-  href: string;
+  /** Lien interne ; sans lien, `onClick` (ou rien) avec `selected` pour l'état actif. */
+  href?: string;
+  onClick?: () => void;
+  selected?: boolean;
   name: string;
   coverName?: string;
   round?: boolean;
@@ -12,9 +15,12 @@ interface Props {
 }
 
 /** Carte artiste / album, façon grille Spotify. */
-export function MediaCard({ href, name, coverName = name, round, rank, sub }: Props) {
-  return (
-    <Link href={href} className="block min-w-0 rounded-panel bg-card p-3 transition-colors hover:bg-hover">
+export function MediaCard({ href, onClick, selected, name, coverName = name, round, rank, sub }: Props) {
+  const cls = `block min-w-0 rounded-panel p-3 text-left transition-colors hover:bg-hover ${
+    selected ? "bg-elev ring-1 ring-accent" : "bg-card"
+  }`;
+  const body = (
+    <>
       <Cover name={coverName} round={round} className="mb-3 w-full text-[38px] shadow-lg shadow-bg/40" />
       <p className="truncate text-[15px] font-bold">{name}</p>
       <p className="truncate text-[13px] text-muted">
@@ -22,7 +28,13 @@ export function MediaCard({ href, name, coverName = name, round, rank, sub }: Pr
         {rank !== undefined && " · "}
         {sub}
       </p>
-    </Link>
+    </>
+  );
+  if (href) return <Link href={href} className={cls}>{body}</Link>;
+  return (
+    <button type="button" onClick={onClick} aria-pressed={selected} className={`${cls} w-full`}>
+      {body}
+    </button>
   );
 }
 

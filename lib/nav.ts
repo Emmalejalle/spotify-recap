@@ -17,6 +17,7 @@ export const NAV: NavItem[] = [
   { href: "/historique", label: "Historique", icon: "history", also: ["/jour"] },
   { href: "/habitudes", label: "Habitudes", icon: "habits" },
   { href: "/annees", label: "Années & évolution", icon: "years" },
+  { href: "/podcasts", label: "Podcasts", icon: "podcasts" },
 ];
 
 export function isActive(item: NavItem, pathname: string): boolean {

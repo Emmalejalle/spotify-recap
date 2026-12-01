@@ -12,6 +12,7 @@ import { dayDetail, filterHistory, normalizeText, parseIsoDay } from "@/lib/stat
 import { argmax, habits, weekday } from "@/lib/stats/habits";
 import { countryName, reasonEndLabel } from "@/lib/labels";
 import { yearsOverview } from "@/lib/stats/years";
+import { globalSearch } from "@/lib/stats/search";
 import { MIN_PLAY_MS, isPlay, isSkipped, skipReasonId } from "@/lib/stats/rules";
 
 const FILES = [
@@ -300,5 +301,17 @@ describe("années", () => {
       { artist: 0, present: [true, true], yearsCount: 2, plays: 2 },
       { artist: 1, present: [false, true], yearsCount: 1, plays: 3 },
     ]);
+  });
+});
+
+describe("recherche globale", () => {
+  it("cherche artistes, titres et albums sans tenir compte des accents", () => {
+    // « Aube » n'a jamais été écoutée 30 s mais doit être trouvée (classée après)
+    expect(globalSearch(ix, "lumieres")).toEqual({ artists: [0], tracks: [0, 1], albums: [0] });
+    // classés par écoutes depuis le début : Orchidée (2) avant Serre Chaude (1)
+    expect(globalSearch(ix, "NOVA")).toEqual({ artists: [1], tracks: [2, 3], albums: [1] });
+    expect(globalSearch(ix, "orchidée").tracks).toEqual([2]);
+    expect(globalSearch(ix, "   ")).toEqual({ artists: [], tracks: [], albums: [] });
+    expect(globalSearch(ix, "introuvable")).toEqual({ artists: [], tracks: [], albums: [] });
   });
 });

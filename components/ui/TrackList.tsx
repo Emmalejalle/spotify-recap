@@ -9,7 +9,7 @@ import type { Metric } from "@/lib/stats/aggregate";
 import { useData } from "@/lib/store/DataProvider";
 import { Cover } from "./Cover";
 
-const GRID =
+export const LIST_GRID =
   "grid grid-cols-[26px_minmax(0,1fr)_70px] gap-2.5 px-1.5 md:grid-cols-[36px_minmax(0,4fr)_minmax(0,3fr)_90px_90px] md:gap-3.5 md:px-3.5";
 
 /** En-tête de liste avec tri par écoutes / temps (liens qui gardent la période). */
@@ -17,12 +17,17 @@ export function ListHead({
   first = "Titre",
   third = "Album",
   sortable = true,
+  metric: forced,
 }: {
   first?: string;
   third?: string;
   sortable?: boolean;
+  /** Métrique imposée (liste non triable par l'utilisateur). */
+  metric?: Metric;
 }) {
-  const { metric, withMetric } = useLinks();
+  const links = useLinks();
+  const metric = forced ?? links.metric;
+  const { withMetric } = links;
   const sortCls = (m: Metric) =>
     `text-right ${sortable ? "hover:text-text" : ""} ${metric === m ? "text-accent" : ""}`;
   const col = (m: Metric, label: string, title: string, mobile: boolean) => {
@@ -37,7 +42,7 @@ export function ListHead({
   };
   return (
     <div
-      className={`${GRID} mb-2 border-b border-line bg-panel py-2 text-xs font-semibold uppercase tracking-wider text-muted`}
+      className={`${LIST_GRID} mb-2 border-b border-line bg-panel py-2 text-xs font-semibold uppercase tracking-wider text-muted`}
     >
       <span className="text-right">#</span>
       <span>{first}</span>
@@ -71,7 +76,7 @@ export function ListRow({ href, rank, cover, title, subtitle, third, plays, ms }
         if (!(e.target as HTMLElement).closest("a")) router.push(href);
       }}
       onKeyDown={(e) => e.key === "Enter" && router.push(href)}
-      className={`${GRID} min-h-14 cursor-pointer items-center rounded-[5px] py-1.5 hover:bg-hover focus-visible:bg-hover focus-visible:outline-none`}
+      className={`${LIST_GRID} min-h-14 cursor-pointer items-center rounded-[5px] py-1.5 hover:bg-hover focus-visible:bg-hover focus-visible:outline-none`}
     >
       <span className="text-right text-[15px] text-muted tabular-nums">{rank}</span>
       <div className="flex min-w-0 items-center gap-3">
@@ -100,11 +105,13 @@ export function TrackList({
   plays,
   ms,
   start = 0,
+  sortable = true,
 }: {
   ids: ArrayLike<number>;
   plays: ArrayLike<number>;
   ms: ArrayLike<number>;
   start?: number;
+  sortable?: boolean;
 }) {
   const { dataset: ds, index: ix } = useData();
   const links = useLinks();
@@ -140,7 +147,7 @@ export function TrackList({
   }
   return (
     <div className="flex flex-col">
-      <ListHead />
+      <ListHead sortable={sortable} />
       {rows}
     </div>
   );
