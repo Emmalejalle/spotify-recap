@@ -7,6 +7,7 @@ import { nf } from "@/lib/format";
 import { BOOSTER_SIZE, FOR_YOU_SLOTS, LAST_SLOT_ODDS, RARITY_LABELS, RARITY_ODDS } from "@/lib/tcg/booster";
 import { collectionStats, WELCOME_BOOSTERS, type OpenedCard } from "@/lib/tcg/collection";
 import { useTcg } from "@/lib/tcg/useTcg";
+import { TcgHeader } from "./TcgHeader";
 import { AlbumCard, RARITY_TEXT } from "./AlbumCard";
 
 const pct = (x: number) => `${x.toLocaleString("fr-FR")} %`;
@@ -52,12 +53,7 @@ export function BoosterView() {
 
   return (
     <>
-      <div className="mt-2.5 mb-3.5 flex flex-wrap items-baseline gap-x-3">
-        <h1 className="text-2xl font-extrabold tracking-tight">Boosters</h1>
-        <AppLink href="/tcg/collection" className="text-[13px] font-bold text-muted hover:text-text hover:underline">
-          Ma collection →
-        </AppLink>
-      </div>
+      <TcgHeader title="Boosters" />
 
       <section className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-panel bg-linear-to-br from-accent-dark to-card p-5">
         <div>
@@ -138,6 +134,13 @@ export function BoosterView() {
             <li>{WELCOME_BOOSTERS} boosters de bienvenue</li>
             <li>1 booster par palier de badge débloqué (tu en as {nf(tcg.badgeTiers)})</li>
             <li>1 booster gratuit par jour</li>
+            <li>
+              1 à 3 boosters par{" "}
+              <AppLink href="/tcg/series" className="font-bold text-text hover:underline">
+                série
+              </AppLink>{" "}
+              complétée{state.bonus > 0 ? ` (déjà ${nf(state.bonus)} gagnés)` : ""}
+            </li>
           </ul>
           <p className="mt-2">Aucun achat possible : les boosters ne s’obtiennent qu’en écoutant et en revenant.</p>
         </div>
@@ -168,7 +171,11 @@ export function BoosterView() {
               ? `${FOR_YOU_SLOTS} cartes sur ${BOOSTER_SIZE} viennent des artistes que tu écoutes (${nf(taste.forYou.size)} de leurs albums sont dans le catalogue) ; les autres sont des découvertes`
               : "Aucun de tes artistes n’est dans le catalogue pour l’instant : toutes les cartes sont des découvertes"}{" "}
             parmi {nf(catalog.albums.length)} albums. Les doublons deviennent des fragments ✦, à échanger contre la carte de
-            ton choix dans ta collection.
+            ton choix dans ta collection, ou s’offrent entre amis dans les{" "}
+            <AppLink href="/tcg/echange" className="font-bold text-text hover:underline">
+              échanges
+            </AppLink>
+            .
           </p>
         </div>
       </section>

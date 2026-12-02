@@ -21,6 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = normalizePath(usePathname());
   const hashParams = useHashParams();
   const receivedCard = pathname === "/comparer" && hashParams.has("c");
+  const receivedGift = pathname === "/tcg/echange" && hashParams.has("g");
 
   if (status === "loading") {
     return <p className="p-10 text-center text-muted">Chargement…</p>;
@@ -33,7 +34,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             notice={
               receivedCard
                 ? "Quelqu’un t’a envoyé sa carte Recap ! Dépose ton propre export Spotify pour vous comparer : rien n’est envoyé, la comparaison se fait dans ton navigateur."
-                : undefined
+                : receivedGift
+                  ? "Quelqu’un t’a offert des cartes d’albums ! Dépose ton export Spotify pour ouvrir ton cadeau et commencer ta collection : tout reste dans ton navigateur."
+                  : undefined
             }
           />
         </main>

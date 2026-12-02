@@ -2,6 +2,7 @@ import { aggregate, distinctCount, ranked } from "@/lib/stats/aggregate";
 import { BADGES, computeBadges } from "@/lib/stats/badges";
 import { DAY_SEC, type StatsIndex } from "@/lib/stats/derive";
 import { habits } from "@/lib/stats/habits";
+import { CodecError, decodeJson, encodeJson } from "./codec";
 
 /**
  * « Carte de stats » : un résumé de l'historique que la personne choisit de partager.
@@ -220,54 +221,16 @@ export function parseCard(raw: unknown): StatsCard {
 
 const MAX_DECODED_BYTES = 2_000_000;
 
-function toBase64Url(bytes: Uint8Array): string {
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function fromBase64Url(s: string): Uint8Array {
-  if (!/^[A-Za-z0-9_-]*$/.test(s)) throw new CardError("Lien de carte invalide.");
-  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
-}
-
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit = Infinity): Promise<Uint8Array> {
-  const reader = new Blob([bytes as BlobPart]).stream().pipeThrough(stream).getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > limit) {
-      await reader.cancel();
-      throw new CardError("Carte trop volumineuse.");
-    }
-    chunks.push(value);
-  }
-  const out = new Uint8Array(size);
-  let o = 0;
-  for (const c of chunks) {
-    out.set(c, o);
-    o += c.length;
-  }
-  return out;
-}
-
 export async function encodeCard(card: StatsCard): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(card));
-  return toBase64Url(await pipe(json, new CompressionStream("deflate-raw")));
+  return encodeJson(card);
 }
 
 export async function decodeCard(code: string): Promise<StatsCard> {
   let json: string;
   try {
-    const bytes = await pipe(fromBase64Url(code), new DecompressionStream("deflate-raw"), MAX_DECODED_BYTES);
-    json = new TextDecoder().decode(bytes);
+    json = await decodeJson(code, MAX_DECODED_BYTES);
   } catch (e) {
-    if (e instanceof CardError) throw e;
-    throw new CardError("Lien de carte invalide ou incomplet.");
+    throw new CardError(e instanceof CodecError && e.message.startsWith("Contenu") ? "Carte trop volumineuse." : "Lien de carte invalide ou incomplet.");
   }
   return parseCardJson(json);
 }

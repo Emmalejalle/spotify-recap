@@ -8,11 +8,16 @@ import { useData } from "@/lib/store/DataProvider";
 import { buildTables, type Rarity } from "./booster";
 import { loadCatalog, type Catalog } from "./catalog";
 import {
-  availableBoosters, canClaimDaily, claimDaily, craft, newState, openNext, parseState, type OpenedCard, type TcgState,
+  availableBoosters, canClaimDaily, claimDaily, claimSeries, craft, lowestRarity, newState, openNext, parseState,
+  type GiftCard, type OpenedCard, type TcgState,
 } from "./collection";
+import { encodeGift, newGiftId, receiveGift, recordSent, type Gift, type ReceiveResult } from "./gift";
 import { computeTaste } from "./match";
+import { buildSeries, seriesProgress, type Series } from "./series";
 import { TCG_KEY as KEY } from "./store";
 
+/** Lien complet d'un cadeau (le contenu reste dans le fragment, jamais envoyé au serveur). */
+export const giftUrl = (code: string) => `${window.location.origin}/tcg/echange/#g=${code}`;
 
 /** Jour local (depuis 1970) : le booster quotidien suit le calendrier de la personne. */
 export function localToday(): number {
@@ -50,6 +55,7 @@ export function useTcg() {
     [ix, catalog],
   );
   const tables = useMemo(() => (catalog ? buildTables(catalog, taste) : null), [catalog, taste]);
+  const series = useMemo(() => (catalog && taste ? buildSeries(catalog, taste) : null), [catalog, taste]);
   const badgeTiers = useMemo(() => (ix ? badgeScore(computeBadges(ix)).unlocked : 0), [ix]);
 
   const save = useCallback((s: TcgState) => {
@@ -79,20 +85,66 @@ export function useTcg() {
     [state, save],
   );
 
+  const claimSet = useCallback(
+    (sr: Series) => {
+      if (!state || !catalog) return;
+      const next = claimSeries(state, sr.id, sr.reward, seriesProgress(sr, state, catalog).complete);
+      if (next) save(next);
+    },
+    [state, catalog, save],
+  );
+
+  /** Crée un cadeau : les cartes quittent la collection, renvoie le lien à partager. */
+  const sendGift = useCallback(
+    async (cards: GiftCard[], want: string | null, from: string, reply: string | null = null, base = state) => {
+      if (!base || !cards.length) return null;
+      const gift: Gift = { id: newGiftId(), from: from.trim().slice(0, 40), cards, want, reply };
+      const code = await encodeGift(gift);
+      const next = recordSent(base, gift, code, localToday());
+      if (!next) return null;
+      save(next);
+      return { gift, code, state: next };
+    },
+    [state, save],
+  );
+
+  /** Accepte un cadeau ; pour un échange, cède en retour la rareté la plus basse de l'album demandé. */
+  const receive = useCallback(
+    async (gift: Gift, giveBack: boolean, from: string): Promise<{ result: ReceiveResult; replyCode: string | null }> => {
+      if (!state || !catalog) return { result: { ok: false, reason: "already" }, replyCode: null };
+      const result = receiveGift(state, gift, catalog);
+      if (!result.ok) return { result, replyCode: null };
+      save(result.state);
+      if (giveBack && gift.want) {
+        const r = lowestRarity(result.state, gift.want);
+        if (r >= 0) {
+          const sent = await sendGift([[gift.want, r as Rarity]], null, from, gift.id, result.state);
+          return { result: sent ? { ...result, state: sent.state } : result, replyCode: sent?.code ?? null };
+        }
+      }
+      return { result, replyCode: null };
+    },
+    [state, catalog, save, sendGift],
+  );
+
   const reset = useCallback(() => save(newState(randomSeed())), [save]);
 
   return {
-    ready: Boolean(catalog && state && taste && tables),
+    ready: Boolean(catalog && state && taste && tables && series),
     error,
     catalog,
     state,
     taste,
+    series,
     badgeTiers,
     available: state ? availableBoosters(state, badgeTiers) : 0,
     dailyAvailable: state ? canClaimDaily(state, localToday()) : false,
     open,
     claim,
     craftCard,
+    claimSet,
+    sendGift,
+    receive,
     reset,
   };
 }

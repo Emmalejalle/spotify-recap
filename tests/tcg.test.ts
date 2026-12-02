@@ -153,3 +153,98 @@ describe("visuels génératifs", () => {
     expect(art.shapes.length).toBeGreaterThan(0);
   });
 });
+
+describe("séries", () => {
+  it("forme discographies, décennies et ta bande-son, et récompense une seule fois", async () => {
+    const { buildSeries, seriesProgress } = await import("@/lib/tcg/series");
+    const { claimSeries } = await import("@/lib/tcg/collection");
+    // Catalogue synthétique : 3 albums d'un artiste, 25 albums des années 90.
+    const big = parseCatalog({
+      v: 1,
+      generatedAt: "t",
+      albums: Array.from({ length: 28 }, (_, n) => [mbid(100 + n), `Album ${n}`, n < 3 ? "Trio" : `Solo ${n}`, n < 3 ? 2010 + n : 1990 + (n % 10), 1000 - n, ""]),
+    });
+    const series = buildSeries(big, null);
+    const trio = series.find((s) => s.id === "artiste:trio")!;
+    expect(trio.albums).toHaveLength(3);
+    expect(trio.reward).toBe(1);
+    const nineties = series.find((s) => s.id === "decennie:1990")!;
+    expect(nineties.title).toBe("Incontournables des années 90");
+    expect(nineties.albums).toHaveLength(25);
+    expect(series.some((s) => s.kind === "lived")).toBe(false); // sans historique
+
+    let s = newState(1);
+    s = { ...s, owned: { [mbid(100)]: 1, [mbid(101)]: 4 } };
+    expect(seriesProgress(trio, s, big)).toMatchObject({ owned: 2, complete: false });
+    expect(claimSeries(s, trio.id, trio.reward, false)).toBeNull();
+    s = { ...s, owned: { ...s.owned, [mbid(102)]: 8 } };
+    const p = seriesProgress(trio, s, big);
+    expect(p.complete).toBe(true);
+    const claimed = claimSeries(s, trio.id, trio.reward, p.complete)!;
+    expect(availableBoosters(claimed, 0)).toBe(availableBoosters(s, 0) + 1);
+    expect(claimSeries(claimed, trio.id, trio.reward, true)).toBeNull(); // une seule fois
+    expect(seriesProgress(trio, claimed, big).claimed).toBe(true);
+  });
+
+  it("forme ta bande-son à partir des albums reconnus, les plus écoutés d'abord", async () => {
+    const { buildSeries } = await import("@/lib/tcg/series");
+    const lived = (i: number, plays: number) => [i, { catalog: i, plays, ms: 0, tracks: 1, firstDay: -1 }] as const;
+    const few = { lived: new Map([lived(0, 5), lived(1, 9)]), forYou: new Map() };
+    expect(buildSeries(catalog, few).some((s) => s.kind === "lived")).toBe(false); // moins de 3 albums
+    const taste = { lived: new Map([lived(0, 5), lived(1, 9), lived(3, 7)]), forYou: new Map() };
+    const series = buildSeries(catalog, taste).find((s) => s.kind === "lived")!;
+    expect(series.albums).toEqual([1, 3, 0]);
+    expect(series.reward).toBe(3);
+  });
+});
+
+describe("cadeaux et échanges", () => {
+  it("encode, décode et valide un cadeau", async () => {
+    const { decodeGift, encodeGift, GiftError, parseGift } = await import("@/lib/tcg/gift");
+    const gift = { id: "0123456789abcdef", from: "  Alex  ", cards: [[mbid(1), 2]] as [string, 0 | 1 | 2 | 3][], want: mbid(3), reply: null };
+    const back = await decodeGift(await encodeGift(gift));
+    expect(back).toEqual({ ...gift, from: "Alex" });
+    expect(() => parseGift({ v: 1, id: "x", cards: [[mbid(1), 0]] })).toThrow(GiftError);
+    expect(() => parseGift({ v: 1, id: "0123456789abcdef", cards: [] })).toThrow(GiftError);
+    expect(() => parseGift({ v: 1, id: "0123456789abcdef", cards: [[mbid(1), 7]] })).toThrow(GiftError);
+    expect(() => parseGift({ v: 1, id: "0123456789abcdef", cards: [[mbid(1), 0], [mbid(1), 0]] })).toThrow(GiftError);
+    expect(() => parseGift({ v: 1, id: "0123456789abcdef", cards: Array.from({ length: 6 }, (_, n) => [mbid(n), 0]) })).toThrow(GiftError);
+    await expect(decodeGift("pas un lien !")).rejects.toThrow(GiftError);
+    await expect(decodeGift("AAAA")).rejects.toThrow(GiftError);
+  });
+
+  it("retire les cartes à l'envoi, les ajoute à la réception une seule fois", async () => {
+    const { receiveGift, recordSent } = await import("@/lib/tcg/gift");
+    const { lowestRarity } = await import("@/lib/tcg/collection");
+    const alice = { ...newState(1), owned: { [mbid(1)]: 0b0101, [mbid(2)]: 1 } };
+    const gift = { id: "00000000000000aa", from: "Alice", cards: [[mbid(1), 2], [mbid(2), 0]] as [string, 0 | 1 | 2 | 3][], want: mbid(3), reply: null };
+
+    expect(recordSent(alice, { ...gift, cards: [[mbid(1), 1]] }, "code", 10)).toBeNull(); // rareté non possédée
+    const sent = recordSent(alice, gift, "code", 10)!;
+    expect(sent.owned).toEqual({ [mbid(1)]: 1 });
+    expect(sent.sent).toHaveLength(1);
+    expect(receiveGift(sent, gift, catalog)).toEqual({ ok: false, reason: "own" });
+
+    const bob = { ...newState(2), owned: { [mbid(2)]: 1, [mbid(3)]: 0b0110 } };
+    const r = receiveGift(bob, gift, catalog);
+    if (!r.ok) throw new Error("refusé");
+    expect(r.cards.map((c) => c.isNew)).toEqual([true, false]);
+    expect(r.state.fragments).toBe(2); // doublon commun
+    expect(bestRarity(r.state, mbid(1))).toBe(2);
+    expect(receiveGift(r.state, gift, catalog)).toEqual({ ok: false, reason: "already" });
+    expect(lowestRarity(r.state, mbid(3))).toBe(1); // l'échange cède la rareté la plus basse
+
+    const foreign = { ...gift, id: "00000000000000bb", cards: [[mbid(999), 0]] as [string, 0 | 1 | 2 | 3][] };
+    const f = receiveGift(bob, foreign, catalog);
+    expect(f.ok && f.unknown).toBe(1);
+  });
+
+  it("garde séries et cadeaux dans l'état relu", () => {
+    const s = parseState(
+      { v: 1, seed: 1, owned: {}, bonus: 3, sets: ["a", 4], received: ["x"], sent: [{ id: "i", day: 1, cards: [[mbid(1), 0]], want: null, code: "c" }, { id: 2 }] },
+      9,
+    );
+    expect(s).toMatchObject({ bonus: 3, sets: ["a"], received: ["x"] });
+    expect(s.sent).toHaveLength(1);
+  });
+});

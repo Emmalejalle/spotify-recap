@@ -9,6 +9,7 @@ import { matchesAll, normalizeText, queryWords } from "@/lib/stats/history";
 import { RARITY_LABELS, type Rarity } from "@/lib/tcg/booster";
 import { bestRarity, collectionStats, CRAFT_COST } from "@/lib/tcg/collection";
 import { useTcg } from "@/lib/tcg/useTcg";
+import { TcgHeader } from "./TcgHeader";
 import { AlbumCard } from "./AlbumCard";
 
 type Filter = "all" | "owned" | "lived" | "missing";
@@ -61,12 +62,7 @@ export function CollectionView() {
 
   return (
     <>
-      <div className="mt-2.5 mb-3.5 flex flex-wrap items-baseline gap-x-3">
-        <h1 className="text-2xl font-extrabold tracking-tight">Ma collection</h1>
-        <AppLink href="/tcg" className="text-[13px] font-bold text-muted hover:text-text hover:underline">
-          ← Boosters
-        </AppLink>
-      </div>
+      <TcgHeader title="Ma collection" />
 
       <section className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
         <div className="rounded-panel bg-card px-4 py-3">
@@ -140,17 +136,27 @@ export function CollectionView() {
                     lived={taste.lived.get(a.i)}
                     rank={a.i + 1}
                     footer={
-                      best < 3 && (
-                        <button
-                          type="button"
-                          onClick={() => tcg.craftCard(a.mbid, next)}
-                          disabled={state.fragments < cost}
-                          title={`Fabriquer la version ${RARITY_LABELS[next].toLowerCase()} pour ${cost} fragments`}
-                          className="mt-1 rounded-full bg-elev px-2 py-0.5 text-[10px] font-bold hover:bg-hover disabled:opacity-40"
-                        >
-                          {best < 0 ? "Fabriquer" : `→ ${RARITY_LABELS[next]}`} ✦ {cost}
-                        </button>
-                      )
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {best < 3 && (
+                          <button
+                            type="button"
+                            onClick={() => tcg.craftCard(a.mbid, next)}
+                            disabled={state.fragments < cost}
+                            title={`Fabriquer la version ${RARITY_LABELS[next].toLowerCase()} pour ${cost} fragments`}
+                            className="rounded-full bg-elev px-2 py-0.5 text-[10px] font-bold hover:bg-hover disabled:opacity-40"
+                          >
+                            {best < 0 ? "Fabriquer" : `→ ${RARITY_LABELS[next]}`} ✦ {cost}
+                          </button>
+                        )}
+                        {best >= 0 && (
+                          <AppLink
+                            href={`/tcg/echange/#donner=${a.mbid}`}
+                            className="rounded-full bg-elev px-2 py-0.5 text-[10px] font-bold hover:bg-hover"
+                          >
+                            Offrir
+                          </AppLink>
+                        )}
+                      </div>
                     }
                   />
                 );

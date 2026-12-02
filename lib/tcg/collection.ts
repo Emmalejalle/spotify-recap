@@ -20,15 +20,36 @@ export interface TcgState {
   /** Raretés possédées par album, en bits (1 = commune, 2 = rare, 4 = épique, 8 = légendaire). */
   owned: Record<string, number>;
   fragments: number;
+  /** Boosters gagnés en complétant des séries, et séries déjà récompensées. */
+  bonus: number;
+  sets: string[];
+  /** Cadeaux déjà reçus (identifiants) : un lien ne s'utilise qu'une fois par collection. */
+  received: string[];
+  /** Cadeaux envoyés, pour pouvoir recopier le lien. */
+  sent: SentGift[];
 }
+
+export interface SentGift {
+  id: string;
+  /** Jour (depuis 1970) de l'envoi. */
+  day: number;
+  cards: GiftCard[];
+  want: string | null;
+  code: string;
+}
+
+/** Carte offerte : album (mbid) et rareté. */
+export type GiftCard = [string, Rarity];
+
+export const MAX_SENT_KEPT = 50;
 
 export function newState(seed: number): TcgState {
-  return { v: 1, seed: seed >>> 0, opened: 0, dailyClaims: 0, lastDaily: -1, owned: {}, fragments: 0 };
+  return { v: 1, seed: seed >>> 0, opened: 0, dailyClaims: 0, lastDaily: -1, owned: {}, fragments: 0, bonus: 0, sets: [], received: [], sent: [] };
 }
 
-/** Boosters gagnés : bienvenue + un par palier de badge + quotidiens. */
+/** Boosters gagnés : bienvenue + un par palier de badge + quotidiens + séries complétées. */
 export function earnedBoosters(s: TcgState, badgeTiers: number): number {
-  return WELCOME_BOOSTERS + badgeTiers + s.dailyClaims;
+  return WELCOME_BOOSTERS + badgeTiers + s.dailyClaims + s.bonus;
 }
 
 export const availableBoosters = (s: TcgState, badgeTiers: number) => Math.max(0, earnedBoosters(s, badgeTiers) - s.opened);
@@ -64,19 +85,9 @@ export function openNext(
 ): { state: TcgState; cards: OpenedCard[] } | null {
   if (availableBoosters(s, badgeTiers) <= 0 || !catalog.albums.length) return null;
   const pulls = openBooster(tables, boosterSeed(s.seed, s.opened));
-  const owned = { ...s.owned };
-  let fragments = s.fragments;
-  const cards = pulls.map((p): OpenedCard => {
-    const mbid = catalog.albums[p.album].mbid;
-    const bit = 1 << p.rarity;
-    if ((owned[mbid] ?? 0) & bit) {
-      fragments += DUPLICATE_FRAGMENTS[p.rarity];
-      return { ...p, isNew: false, fragments: DUPLICATE_FRAGMENTS[p.rarity] };
-    }
-    owned[mbid] = (owned[mbid] ?? 0) | bit;
-    return { ...p, isNew: true, fragments: 0 };
-  });
-  return { state: { ...s, opened: s.opened + 1, owned, fragments }, cards };
+  const added = addCards(s, pulls.map((p) => [catalog.albums[p.album].mbid, p.rarity] as GiftCard));
+  const cards = pulls.map((p, k): OpenedCard => ({ ...p, ...added.results[k] }));
+  return { state: { ...added.state, opened: s.opened + 1 }, cards };
 }
 
 /** Fabrique une carte précise avec des fragments (liste de souhaits). */
@@ -118,5 +129,63 @@ export function parseState(raw: unknown, fallbackSeed: number): TcgState {
     lastDaily: typeof r.lastDaily === "number" ? r.lastDaily : -1,
     owned,
     fragments: n(r.fragments),
+    bonus: n(r.bonus),
+    sets: Array.isArray(r.sets) ? r.sets.filter((x): x is string => typeof x === "string") : [],
+    received: Array.isArray(r.received) ? r.received.filter((x): x is string => typeof x === "string") : [],
+    sent: Array.isArray(r.sent) ? r.sent.filter(isSentGift).slice(-MAX_SENT_KEPT) : [],
   };
+}
+
+function isSentGift(x: unknown): x is SentGift {
+  const g = x as SentGift | null;
+  return (
+    !!g &&
+    typeof g.id === "string" &&
+    typeof g.code === "string" &&
+    typeof g.day === "number" &&
+    Array.isArray(g.cards) &&
+    g.cards.every((c) => Array.isArray(c) && typeof c[0] === "string" && typeof c[1] === "number") &&
+    (g.want === null || typeof g.want === "string")
+  );
+}
+
+/** Récupère la récompense d'une série complète (une seule fois). */
+export function claimSeries(s: TcgState, id: string, reward: number, complete: boolean): TcgState | null {
+  if (!complete || s.sets.includes(id)) return null;
+  return { ...s, bonus: s.bonus + reward, sets: [...s.sets, id] };
+}
+
+/** Rareté la plus basse possédée (celle qu'on cède dans un échange), -1 si aucune. */
+export function lowestRarity(s: TcgState, mbid: string): number {
+  const bits = s.owned[mbid] ?? 0;
+  for (let k = 0; k < 4; k++) if (bits & (1 << k)) return k;
+  return -1;
+}
+
+/** Retire des cartes de la collection (cadeau). Null si l'une d'elles n'est pas possédée. */
+export function removeCards(s: TcgState, cards: GiftCard[]): TcgState | null {
+  const owned = { ...s.owned };
+  for (const [mbid, r] of cards) {
+    const bits = owned[mbid] ?? 0;
+    if (!(bits & (1 << r))) return null;
+    if (bits === 1 << r) delete owned[mbid];
+    else owned[mbid] = bits & ~(1 << r);
+  }
+  return { ...s, owned };
+}
+
+/** Ajoute des cartes reçues : les doublons deviennent des fragments, comme dans un booster. */
+export function addCards(s: TcgState, cards: GiftCard[]): { state: TcgState; results: { isNew: boolean; fragments: number }[] } {
+  const owned = { ...s.owned };
+  let fragments = s.fragments;
+  const results = cards.map(([mbid, r]) => {
+    const bit = 1 << r;
+    if ((owned[mbid] ?? 0) & bit) {
+      fragments += DUPLICATE_FRAGMENTS[r];
+      return { isNew: false, fragments: DUPLICATE_FRAGMENTS[r] };
+    }
+    owned[mbid] = (owned[mbid] ?? 0) | bit;
+    return { isNew: true, fragments: 0 };
+  });
+  return { state: { ...s, owned, fragments }, results };
 }

@@ -17,7 +17,7 @@ Tu déposes l’export de tes données Spotify, l’appli calcule tout **dans to
 - **Années & évolution** : une carte par année, ton n°1 de chaque mois, tes artistes « fidèles ».
 - **Podcasts** et **recherche globale**.
 - **Badges** : 14 badges à trois paliers (bronze, argent, or), datés du jour où tu les as débloqués.
-- **Cartes (TCG)** : collectionne des cartes d’albums en ouvrant des boosters (5 de bienvenue, 1 par palier de badge, 1 par jour, aucun achat possible). Rareté par tirage (probabilités affichées), visuels générés, variante « Vécu » avec tes propres chiffres pour les albums de ton historique, doublons transformés en fragments pour fabriquer la carte de ton choix.
+- **Cartes (TCG)** : collectionne des cartes d’albums en ouvrant des boosters (5 de bienvenue, 1 par palier de badge, 1 par jour, aucun achat possible). Rareté par tirage (probabilités affichées), visuels générés, variante « Vécu » avec tes propres chiffres pour les albums de ton historique, doublons transformés en fragments pour fabriquer la carte de ton choix. **Séries** à compléter (discographie d’un artiste, incontournables d’une décennie, ta bande-son) contre des boosters, et **échanges** : offre des cartes ou propose un échange à un ami par lien.
 - **Comparaison entre amis** : partage ta « carte de stats » par lien ou par fichier ; tes amis l’ouvrent dans leur propre Recap pour voir votre compatibilité, qui écoute le plus vos artistes communs, ce que vous pourriez vous faire découvrir, et des classements de groupe.
 
 La période choisie est gardée dans l’URL, après le `#` : tu peux mettre une page en favori ou revenir en arrière. Un lien partagé ne contient aucune donnée d’écoute, seulement des numéros qui n’ont de sens qu’avec ton propre export.
@@ -41,6 +41,7 @@ Tu peux aussi déposer directement les fichiers `Streaming_History_Audio_*.json`
 - **Les adresses IP** présentes dans l’export ne sont jamais lues : elles sont écartées dès le parsing, avec le nom d’utilisateur. Elles ne sont ni stockées, ni affichées.
 - **URL sans données** : la période, le tri, l’artiste ou le titre affiché, le jour et la recherche sont stockés après le `#` de l’URL (`/artiste/#id=12&y=2024`, `/recherche/#q=…`). Le navigateur n’envoie jamais cette partie au serveur : l’hébergeur ne voit que le nom de la page (`/artiste/`), jamais ce que tu consultes ni ce que tu tapes.
 - **Carte de stats** : elle ne contient que des totaux, tes tops (artistes, titres, avec leurs écoutes) et, si tu le choisis, tes habitudes, badges et pays. Jamais tes écoutes une par une, leurs dates, ton nom Spotify, tes IP ou tes appareils. Tu l’envoies toi-même ; dans un lien, elle est après le `#` et ne passe donc par aucun serveur. Une carte reçue est vérifiée avant d’être utilisée.
+- **Cadeaux de cartes** : un lien d’échange contient seulement les cartes offertes (identifiants d’albums et raretés), l’album demandé et le pseudo que tu choisis, après le `#`. Sans serveur, un lien ne s’ajoute qu’une fois à une même collection, mais rien n’empêche de l’envoyer à plusieurs personnes : c’est un jeu entre amis.
 - **Stockage local** : une version compacte des écoutes est gardée dans l’IndexedDB de ton navigateur, pour ne pas avoir à redéposer le fichier à chaque visite. Le bouton **« Supprimer mes données »** l’efface.
 
 ## Règles de calcul
