@@ -13,6 +13,7 @@ import { argmax, habits, weekday } from "@/lib/stats/habits";
 import { countryName, reasonEndLabel } from "@/lib/labels";
 import { yearsOverview } from "@/lib/stats/years";
 import { globalSearch } from "@/lib/stats/search";
+import { BADGES, badgeScore, computeBadges, type BadgeDef } from "@/lib/stats/badges";
 import { MIN_PLAY_MS, isPlay, isSkipped, skipReasonId } from "@/lib/stats/rules";
 
 const FILES = [
@@ -318,5 +319,53 @@ describe("recherche globale", () => {
     expect(globalSearch(ix, "nova minuit").tracks).toEqual([]);
     expect(globalSearch(ix, "   ")).toEqual({ artists: [], tracks: [], albums: [] });
     expect(globalSearch(ix, "introuvable")).toEqual({ artists: [], tracks: [], albums: [] });
+  });
+});
+
+describe("badges", () => {
+  const def = (id: string, metric: BadgeDef["metric"], tiers: [number, number, number], extendedOnly = false): BadgeDef => ({
+    id, name: id, category: "Insolite", metric, tiers, goal: "{n}", extendedOnly,
+  });
+  const day = (iso: string) => parseIsoDay(iso)!;
+  const run = (...defs: BadgeDef[]) => Object.fromEntries(computeBadges(ix, defs).map((r) => [r.def.id, r]));
+
+  it("date chaque palier au jour où il est franchi", () => {
+    const r = run(
+      def("serie", "dayStreak", [1, 2, 3]),
+      def("fidele", "loyalYears", [1, 2, 3]),
+      def("boucle", "trackLoop", [1, 2, 3]),
+      def("centurion", "totalPlays", [1, 5, 6]),
+    );
+    // 31/12/2023 puis 01/01/2024 : 2 jours d'affilée
+    expect(r.serie).toMatchObject({ value: 2, tier: 1, unlockedDays: [day("2023-12-31"), day("2024-01-01"), null] });
+    // Les Lumières Bleues : 2023 puis 2024 (Aube < 30 s ne compte pas, c'est Minuit Pile le 14/07)
+    expect(r.fidele).toMatchObject({ value: 2, tier: 1, unlockedDays: [day("2023-12-31"), day("2024-07-14"), null] });
+    // Orchidée 2 fois le 31/03/2024
+    expect(r.boucle.unlockedDays).toEqual([day("2023-12-31"), day("2024-03-31"), null]);
+    // 5e écoute ≥ 30 s le 01/08/2024
+    expect(r.centurion).toMatchObject({ value: 5, tier: 1, unlockedDays: [day("2023-12-31"), day("2024-08-01"), null] });
+  });
+
+  it("compte les écoutes nocturnes, pays, appareils et séries sans skip", () => {
+    const r = run(
+      def("nuit", "nightPlays", [1, 2, 3]),
+      def("pays", "countries", [2, 3, 4], true),
+      def("multi", "platforms", [2, 4, 6], true),
+      def("zeroskip", "noSkipRun", [1, 3, 4], true),
+    );
+    expect(r.nuit).toMatchObject({ value: 1, tier: 0, unlockedDays: [day("2024-03-31"), null, null] }); // 03:30
+    expect(r.pays).toMatchObject({ value: 3, tier: 1, unlockedDays: [day("2024-03-31"), day("2024-08-01"), null] }); // FR, BE, ES
+    expect(r.multi).toMatchObject({ value: 6, tier: 2, unlockedDays: [day("2024-03-31"), day("2024-04-02"), day("2024-08-01")] });
+    expect(r.zeroskip).toMatchObject({ value: 3, tier: 1 }); // Orchidée, Orchidée, Minuit Pile
+  });
+
+  it("donne un score et a des définitions par défaut cohérentes", () => {
+    const results = computeBadges(ix);
+    expect(results).toHaveLength(BADGES.length);
+    expect(new Set(BADGES.map((b) => b.id)).size).toBe(BADGES.length);
+    for (const b of BADGES) expect(b.tiers[0] < b.tiers[1] && b.tiers[1] < b.tiers[2]).toBe(true);
+    const score = badgeScore(results);
+    expect(score.total).toBe(BADGES.length * 3);
+    expect(score.unlocked).toBe(results.reduce((s, r) => s + r.tier + 1, 0));
   });
 });

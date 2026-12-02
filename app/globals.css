@@ -17,6 +17,9 @@
   --palette-danger: #ff8a80;
   --palette-track: #4d4d4d;
   --palette-tooltip: #282828;
+  --palette-bronze: #c9864a;
+  --palette-silver: #c4ccd6;
+  --palette-gold: #f2c94c;
   --palette-heat-1: color-mix(in srgb, var(--palette-accent) 22%, var(--palette-elev));
   --palette-heat-2: color-mix(in srgb, var(--palette-accent) 45%, var(--palette-elev));
   --palette-heat-3: color-mix(in srgb, var(--palette-accent) 70%, var(--palette-elev));
@@ -75,6 +78,9 @@
   --color-danger: var(--palette-danger);
   --color-track: var(--palette-track);
   --color-tooltip: var(--palette-tooltip);
+  --color-bronze: var(--palette-bronze);
+  --color-silver: var(--palette-silver);
+  --color-gold: var(--palette-gold);
   --color-heat-1: var(--palette-heat-1);
   --color-heat-2: var(--palette-heat-2);
   --color-heat-3: var(--palette-heat-3);
