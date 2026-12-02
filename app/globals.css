@@ -20,6 +20,10 @@
   --palette-bronze: #c9864a;
   --palette-silver: #c4ccd6;
   --palette-gold: #f2c94c;
+  /* Raretés du TCG : commune = --palette-line, puis rare, épique, légendaire (or). */
+  --palette-rare: #4aa3ff;
+  --palette-epic: #b46cff;
+  --palette-card-shade: rgb(0 0 0 / 0.55);
   --palette-heat-1: color-mix(in srgb, var(--palette-accent) 22%, var(--palette-elev));
   --palette-heat-2: color-mix(in srgb, var(--palette-accent) 45%, var(--palette-elev));
   --palette-heat-3: color-mix(in srgb, var(--palette-accent) 70%, var(--palette-elev));
@@ -81,6 +85,12 @@
   --color-bronze: var(--palette-bronze);
   --color-silver: var(--palette-silver);
   --color-gold: var(--palette-gold);
+  --color-rare: var(--palette-rare);
+  --color-epic: var(--palette-epic);
+  --color-card-shade: var(--palette-card-shade);
+
+  --animate-holo: holo 3.5s linear infinite;
+  --animate-pop: pop 0.45s ease-out both;
   --color-heat-1: var(--palette-heat-1);
   --color-heat-2: var(--palette-heat-2);
   --color-heat-3: var(--palette-heat-3);
@@ -140,5 +150,47 @@ body {
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Reflet holographique des cartes légendaires. */
+@keyframes holo {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+@utility holo-sheen {
+  background-image: linear-gradient(
+    115deg,
+    transparent 20%,
+    color-mix(in srgb, var(--palette-gold) 35%, transparent) 35%,
+    color-mix(in srgb, var(--palette-epic) 30%, transparent) 50%,
+    color-mix(in srgb, var(--palette-rare) 30%, transparent) 65%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  mix-blend-mode: screen;
+}
+
+/* Apparition d'une carte à l'ouverture d'un booster. */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-holo,
+  .animate-pop {
+    animation: none;
   }
 }

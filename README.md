@@ -17,6 +17,7 @@ Tu déposes l’export de tes données Spotify, l’appli calcule tout **dans to
 - **Années & évolution** : une carte par année, ton n°1 de chaque mois, tes artistes « fidèles ».
 - **Podcasts** et **recherche globale**.
 - **Badges** : 14 badges à trois paliers (bronze, argent, or), datés du jour où tu les as débloqués.
+- **Cartes (TCG)** : collectionne des cartes d’albums en ouvrant des boosters (5 de bienvenue, 1 par palier de badge, 1 par jour, aucun achat possible). Rareté par tirage (probabilités affichées), visuels générés, variante « Vécu » avec tes propres chiffres pour les albums de ton historique, doublons transformés en fragments pour fabriquer la carte de ton choix.
 - **Comparaison entre amis** : partage ta « carte de stats » par lien ou par fichier ; tes amis l’ouvrent dans leur propre Recap pour voir votre compatibilité, qui écoute le plus vos artistes communs, ce que vous pourriez vous faire découvrir, et des classements de groupe.
 
 La période choisie est gardée dans l’URL, après le `#` : tu peux mettre une page en favori ou revenir en arrière. Un lien partagé ne contient aucune donnée d’écoute, seulement des numéros qui n’ont de sens qu’avec ton propre export.
@@ -75,6 +76,17 @@ npm run fake-data    # génère fake_spotify_data.zip (200 000 écoutes fictives
 `npm run fake-data -- 50000 mon_test.zip 7` choisit le nombre d’écoutes, le fichier de sortie et la graine : deux graines différentes donnent deux « personnes » à comparer.
 
 ⚠️ Ne commite jamais de vraies données : le `.gitignore` exclut les `*.zip` et les `Streaming_History*.json` / `StreamingHistory*.json`. Seul le petit jeu **fictif** de `tests/fixtures/` est versionné.
+
+## Catalogue d’albums du TCG
+
+Le fichier `public/catalog/albums.v1.json` (~10 000 albums) est versionné : l’appli le sert tel quel, sans appel externe. Il vient de [ListenBrainz](https://listenbrainz.org) et [MusicBrainz](https://musicbrainz.org) (données **CC0**) : top artistes, puis leurs albums les plus écoutés, sans bootlegs ni compilations. Les genres de MusicBrainz (licence CC BY-NC-SA) ne sont pas utilisés, et les visuels sont générés (les vraies pochettes appartiennent aux labels).
+
+Pour le reconstruire, il faut un jeton ListenBrainz (compte gratuit, [paramètres](https://listenbrainz.org/settings/)) dans un fichier `.env.catalog` ignoré par git :
+
+```bash
+echo "LISTENBRAINZ_TOKEN=ton-jeton" > .env.catalog
+npm run build-catalog   # ~10 min, reprend où il en était grâce au cache .cache/catalog/
+```
 
 ## Déployer sur Vercel
 

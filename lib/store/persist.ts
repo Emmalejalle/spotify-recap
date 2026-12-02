@@ -1,5 +1,6 @@
 import { del, get, set } from "idb-keyval";
 import { DATASET_VERSION, type Dataset } from "@/lib/parse/types";
+import { clearTcg } from "@/lib/tcg/store";
 import { clearShareData } from "./friends";
 
 const KEY = "spotify-recap:dataset";
@@ -15,7 +16,7 @@ export async function loadDataset(): Promise<Dataset | null> {
   return ds;
 }
 
-/** Efface l'historique, mais aussi les cartes d'amis et préférences de partage. */
+/** Efface l'historique, mais aussi les cartes d'amis, préférences de partage et collection du TCG. */
 export async function clearDataset(): Promise<void> {
-  await Promise.all([del(KEY), clearShareData()]);
+  await Promise.all([del(KEY), clearShareData(), clearTcg()]);
 }
