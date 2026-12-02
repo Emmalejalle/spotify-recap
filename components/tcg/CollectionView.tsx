@@ -13,7 +13,7 @@ import { TcgHeader } from "./TcgHeader";
 import { AlbumCard } from "./AlbumCard";
 
 type Filter = "all" | "owned" | "lived" | "missing";
-type Sort = "popular" | "artist" | "year";
+type Sort = "rarity" | "popular" | "artist" | "year";
 
 const FILTERS: [Filter, string][] = [
   ["all", "Tout le catalogue"],
@@ -22,6 +22,7 @@ const FILTERS: [Filter, string][] = [
   ["missing", "À trouver"],
 ];
 const SORTS: [Sort, string][] = [
+  ["rarity", "Rareté"],
   ["popular", "Popularité"],
   ["artist", "Artiste"],
   ["year", "Année"],
@@ -33,7 +34,7 @@ const chip = (on: boolean) =>
 export function CollectionView() {
   const tcg = useTcg();
   const [filter, setFilter] = useState<Filter>("owned");
-  const [sort, setSort] = useState<Sort>("popular");
+  const [sort, setSort] = useState<Sort>("rarity");
   const [input, setInput] = useState("");
   const q = normalizeText(input);
 
@@ -56,6 +57,11 @@ export function CollectionView() {
     if (filter === "lived" && !taste.lived.has(a.i)) return false;
     return !words.length || matchesAll(searchText[a.i], words);
   });
+  // Rareté : légendaires d'abord, puis par popularité de l'album (ordre du catalogue).
+  if (sort === "rarity") {
+    const best = new Map(list.map((a) => [a.i, bestRarity(state, a.mbid)]));
+    list.sort((x, y) => best.get(y.i)! - best.get(x.i)! || x.i - y.i);
+  }
   if (sort === "artist") list.sort((x, y) => x.artist.localeCompare(y.artist, "fr") || x.year - y.year);
   if (sort === "year") list.sort((x, y) => y.year - x.year || x.i - y.i);
   const livedOwned = [...taste.lived.keys()].filter((i) => bestRarity(state, catalog.albums[i].mbid) >= 0).length;
@@ -98,7 +104,14 @@ export function CollectionView() {
           ))}
           <span className="mx-1 text-dim">·</span>
           {SORTS.map(([s, label]) => (
-            <button key={s} type="button" onClick={() => setSort(s)} className={chip(sort === s)} aria-pressed={sort === s}>
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSort(s)}
+              className={chip(sort === s)}
+              aria-pressed={sort === s}
+              title={s === "popular" ? "Albums les plus écoutés sur ListenBrainz d’abord (le n° en haut de la carte)" : undefined}
+            >
               {label}
             </button>
           ))}
