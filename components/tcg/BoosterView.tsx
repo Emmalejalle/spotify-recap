@@ -6,7 +6,7 @@ import { Empty } from "@/components/ui/Section";
 import { nf } from "@/lib/format";
 import { BOOSTER_SIZE, FOR_YOU_SLOTS, LAST_SLOT_ODDS, RARITY_LABELS, RARITY_ODDS } from "@/lib/tcg/booster";
 import { collectionStats, WELCOME_BOOSTERS, type OpenedCard } from "@/lib/tcg/collection";
-import { coverUrl, useCovers } from "@/lib/tcg/covers";
+import { coverUrl } from "@/lib/tcg/covers";
 import type { Catalog } from "@/lib/tcg/catalog";
 import type { Taste } from "@/lib/tcg/match";
 import { useTcg } from "@/lib/tcg/useTcg";
@@ -26,6 +26,8 @@ const DEAL_DELAY = [
 /** Lueur du dos des cartes épiques et légendaires : on devine qu'il y a quelque chose. */
 const TEASE_GLOW = ["", "", "shadow-[0_0_18px_2px_var(--color-epic)] animate-tease", "shadow-[0_0_22px_4px_var(--color-gold)] animate-tease"];
 const TEAR_MS = 1250;
+/** Délai avant que la carte qui arrive se retourne toute seule (le temps de la voir se poser). */
+const AUTO_FLIP_MS = 450;
 /** Cartes restantes empilées derrière celle qu'on regarde. */
 const STACK = ["translate-x-2 translate-y-2 rotate-3", "translate-x-4 translate-y-3 -rotate-2", "translate-x-5 translate-y-5 rotate-6"];
 
@@ -149,7 +151,6 @@ export function BoosterView() {
   const [current, setCurrent] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const timers = useRef<number[]>([]);
-  const covers = useCovers();
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   const later = (fn: () => void, ms: number) => {
@@ -170,20 +171,24 @@ export function BoosterView() {
       setCurrent(0);
       setFlipped(false);
       // Pochettes préchargées pendant l'animation du paquet, pour qu'elles soient prêtes au retournement.
-      if (covers && tcg.catalog) for (const c of cards) new Image().src = coverUrl(tcg.catalog.albums[c.album].mbid);
+      if (tcg.catalog) for (const c of cards) new Image().src = coverUrl(tcg.catalog.albums[c.album].mbid);
       setPhase("sealed");
     }
   };
   const tear = () => {
     setPhase("tearing");
     later(() => setPhase("reveal"), TEAR_MS);
+    later(() => setFlipped(true), TEAR_MS + AUTO_FLIP_MS);
   };
   const next = () => {
     if (!opened) return;
     if (current + 1 >= opened.length) setPhase("summary");
     else {
+      timers.current.forEach((t) => window.clearTimeout(t));
+      timers.current = [];
       setCurrent(current + 1);
       setFlipped(false);
+      later(() => setFlipped(true), AUTO_FLIP_MS);
     }
   };
   const allRevealed = opened !== null && phase === "summary";
@@ -247,12 +252,8 @@ export function BoosterView() {
                   <BoosterCard card={opened[current]} catalog={catalog} taste={taste} />
                 </FlipCard>
               </div>
-              <button
-                type="button"
-                onClick={flipped ? next : () => setFlipped(true)}
-                className={`${btn} ${flipped ? "bg-accent text-on-accent" : "border border-text"}`}
-              >
-                {!flipped ? "Retourner" : current + 1 < opened.length ? "Carte suivante →" : "Voir tout le booster"}
+              <button type="button" onClick={next} className={`${btn} bg-accent text-on-accent`}>
+                {current + 1 < opened.length ? "Carte suivante →" : "Voir tout le booster"}
               </button>
             </div>
           ) : (

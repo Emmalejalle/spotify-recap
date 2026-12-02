@@ -3,7 +3,7 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { nf } from "@/lib/format";
 import { albumArt, type Shape } from "@/lib/tcg/art";
-import { coverUrl, useCovers } from "@/lib/tcg/covers";
+import { coverUrl } from "@/lib/tcg/covers";
 import { RARITY_LABELS, type Rarity } from "@/lib/tcg/booster";
 import type { CatalogAlbum } from "@/lib/tcg/catalog";
 import type { LivedAlbum } from "@/lib/tcg/match";
@@ -53,19 +53,18 @@ function GeneratedArt({ album }: { album: CatalogAlbum }) {
 }
 
 /**
- * Visuel d'un album (carré) : la vraie pochette si la personne l'a activée, posée sur le visuel
- * généré, qui reste affiché pendant le chargement et si la pochette n'existe pas.
+ * Visuel d'un album (carré) : la vraie pochette, posée sur le visuel généré, qui reste affiché
+ * pendant le chargement et si la pochette n'existe pas.
  */
 export function AlbumArt({ album, className = "" }: { album: CatalogAlbum; className?: string }) {
-  const covers = useCovers();
   const [failed, setFailed] = useState<string | null>(null);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
-  const showCover = covers && failed !== album.mbid;
+  const showCover = failed !== album.mbid;
   return (
     <div className={`relative overflow-hidden ${className}`}>
       <GeneratedArt album={album} />
       {showCover && (
-        // eslint-disable-next-line @next/next/no-img-element -- export statique, image externe facultative
+        // eslint-disable-next-line @next/next/no-img-element -- export statique, image externe
         <img
           src={coverUrl(album.mbid)}
           alt=""
