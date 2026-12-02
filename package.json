@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "fake-data": "node scripts/generate-fake-export.mjs"
+    "fake-data": "node scripts/generate-fake-export.mjs",
+    "build-catalog": "node scripts/build-catalog.mjs"
   },
   "dependencies": {
     "idb-keyval": "^6.3.0",

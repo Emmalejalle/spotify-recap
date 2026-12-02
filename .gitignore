@@ -20,3 +20,6 @@ coverage/
 # …sauf le jeu de données fictif des tests
 !tests/fixtures/
 !tests/fixtures/*.json
+
+# cache du script de catalogue
+.cache/
