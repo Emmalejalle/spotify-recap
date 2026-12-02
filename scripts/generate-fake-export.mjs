@@ -1,12 +1,13 @@
 // Génère un faux export Extended (données fictives) pour tester l'appli à grande échelle.
-// Usage : node scripts/generate-fake-export.mjs [nbEcoutes=200000] [sortie=fake_spotify_data.zip]
+// Usage : node scripts/generate-fake-export.mjs [nbEcoutes=200000] [sortie=fake_spotify_data.zip] [graine=42]
+// Deux graines différentes donnent deux « personnes » aux goûts en partie communs.
 import JSZip from "jszip";
 import { writeFileSync } from "node:fs";
 
 const N = Number(process.argv[2] ?? 200_000);
 const OUT = process.argv[3] ?? "fake_spotify_data.zip";
 
-let seed = 42;
+let seed = Number(process.argv[4] ?? 42) >>> 0;
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 const pick = (a) => a[Math.floor(rnd() ** 2 * a.length)];
 

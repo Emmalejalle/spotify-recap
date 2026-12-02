@@ -1,5 +1,6 @@
 import { del, get, set } from "idb-keyval";
 import { DATASET_VERSION, type Dataset } from "@/lib/parse/types";
+import { clearShareData } from "./friends";
 
 const KEY = "spotify-recap:dataset";
 
@@ -14,6 +15,7 @@ export async function loadDataset(): Promise<Dataset | null> {
   return ds;
 }
 
+/** Efface l'historique, mais aussi les cartes d'amis et préférences de partage. */
 export async function clearDataset(): Promise<void> {
-  await del(KEY);
+  await Promise.all([del(KEY), clearShareData()]);
 }

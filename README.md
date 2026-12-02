@@ -16,6 +16,8 @@ Tu déposes l’export de tes données Spotify, l’appli calcule tout **dans to
 - **Habitudes** : heatmap jour × heure, heure et jour préférés, plus longue série de jours, titres passés, lecture aléatoire, hors ligne, appareils, pays, raisons de début et de fin de lecture.
 - **Années & évolution** : une carte par année, ton n°1 de chaque mois, tes artistes « fidèles ».
 - **Podcasts** et **recherche globale**.
+- **Badges** : 14 badges à trois paliers (bronze, argent, or), datés du jour où tu les as débloqués.
+- **Comparaison entre amis** : partage ta « carte de stats » par lien ou par fichier ; tes amis l’ouvrent dans leur propre Recap pour voir votre compatibilité, qui écoute le plus vos artistes communs, ce que vous pourriez vous faire découvrir, et des classements de groupe.
 
 La période choisie est gardée dans l’URL, après le `#` : tu peux mettre une page en favori ou revenir en arrière. Un lien partagé ne contient aucune donnée d’écoute, seulement des numéros qui n’ont de sens qu’avec ton propre export.
 
@@ -37,6 +39,7 @@ Tu peux aussi déposer directement les fichiers `Streaming_History_Audio_*.json`
 - **Aucun analytics**, aucun cookie de suivi, aucun appel à l’API Spotify, aucune police ou ressource chargée depuis un autre site.
 - **Les adresses IP** présentes dans l’export ne sont jamais lues : elles sont écartées dès le parsing, avec le nom d’utilisateur. Elles ne sont ni stockées, ni affichées.
 - **URL sans données** : la période, le tri, l’artiste ou le titre affiché, le jour et la recherche sont stockés après le `#` de l’URL (`/artiste/#id=12&y=2024`, `/recherche/#q=…`). Le navigateur n’envoie jamais cette partie au serveur : l’hébergeur ne voit que le nom de la page (`/artiste/`), jamais ce que tu consultes ni ce que tu tapes.
+- **Carte de stats** : elle ne contient que des totaux, tes tops (artistes, titres, avec leurs écoutes) et, si tu le choisis, tes habitudes, badges et pays. Jamais tes écoutes une par une, leurs dates, ton nom Spotify, tes IP ou tes appareils. Tu l’envoies toi-même ; dans un lien, elle est après le `#` et ne passe donc par aucun serveur. Une carte reçue est vérifiée avant d’être utilisée.
 - **Stockage local** : une version compacte des écoutes est gardée dans l’IndexedDB de ton navigateur, pour ne pas avoir à redéposer le fichier à chaque visite. Le bouton **« Supprimer mes données »** l’efface.
 
 ## Règles de calcul
@@ -69,7 +72,7 @@ npm run preview      # sert out/ localement
 npm run fake-data    # génère fake_spotify_data.zip (200 000 écoutes fictives) pour tester
 ```
 
-`npm run fake-data -- 50000 mon_test.zip` choisit le nombre d’écoutes et le fichier de sortie.
+`npm run fake-data -- 50000 mon_test.zip 7` choisit le nombre d’écoutes, le fichier de sortie et la graine : deux graines différentes donnent deux « personnes » à comparer.
 
 ⚠️ Ne commite jamais de vraies données : le `.gitignore` exclut les `*.zip` et les `Streaming_History*.json` / `StreamingHistory*.json`. Seul le petit jeu **fictif** de `tests/fixtures/` est versionné.
 

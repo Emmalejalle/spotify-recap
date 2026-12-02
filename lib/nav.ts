@@ -18,6 +18,7 @@ export const NAV: NavItem[] = [
   { href: "/habitudes", label: "Habitudes", icon: "habits" },
   { href: "/annees", label: "Années & évolution", icon: "years" },
   { href: "/badges", label: "Badges", icon: "badge" },
+  { href: "/comparer", label: "Amis", icon: "friends", also: ["/partager"] },
   { href: "/podcasts", label: "Podcasts", icon: "podcasts" },
 ];
 
@@ -27,6 +28,6 @@ export function isActive(item: NavItem, pathname: string): boolean {
 }
 
 /** Pages indépendantes de la période : ni chips ni libellé de période. */
-export const PERIODLESS_PAGES = ["/jour", "/recherche", "/annees", "/badges"];
+export const PERIODLESS_PAGES = ["/jour", "/recherche", "/annees", "/badges", "/comparer", "/partager"];
 
 export const normalizePath = (pathname: string | null): string => (pathname ?? "/").replace(/(.)\/$/, "$1");

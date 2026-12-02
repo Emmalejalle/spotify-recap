@@ -18,7 +18,7 @@ const STEPS = [
   "Télécharge my_spotify_data.zip et dépose-le ici, sans le décompresser.",
 ];
 
-export function ImportScreen() {
+export function ImportScreen({ notice }: { notice?: string }) {
   const { status, progress, error, importFiles, cancelImport } = useData();
   const importing = status === "importing";
 
@@ -31,6 +31,8 @@ export function ImportScreen() {
           années, jour par jour.
         </p>
       </header>
+
+      {notice && <p className="rounded-panel border border-accent bg-card p-4 font-semibold">{notice}</p>}
 
       {importing && progress ? (
         <ImportProgress progress={progress} onCancel={cancelImport} />

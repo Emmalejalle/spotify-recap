@@ -2,7 +2,9 @@
 
 import type { ReactNode } from "react";
 import { ImportScreen } from "@/components/import/ImportScreen";
-import { HashSync } from "@/lib/hashState";
+import { usePathname } from "next/navigation";
+import { HashSync, useHashParams } from "@/lib/hashState";
+import { normalizePath } from "@/lib/nav";
 import { useData } from "@/lib/store/DataProvider";
 import { Footer } from "./Footer";
 import { PlayerBar } from "./PlayerBar";
@@ -16,6 +18,9 @@ import { TopBar } from "./TopBar";
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const { status, persistFailed } = useData();
+  const pathname = normalizePath(usePathname());
+  const hashParams = useHashParams();
+  const receivedCard = pathname === "/comparer" && hashParams.has("c");
 
   if (status === "loading") {
     return <p className="p-10 text-center text-muted">Chargement…</p>;
@@ -24,7 +29,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-dvh flex-col">
         <main className="flex-1">
-          <ImportScreen />
+          <ImportScreen
+            notice={
+              receivedCard
+                ? "Quelqu’un t’a envoyé sa carte Recap ! Dépose ton propre export Spotify pour vous comparer : rien n’est envoyé, la comparaison se fait dans ton navigateur."
+                : undefined
+            }
+          />
         </main>
         <Footer />
       </div>
