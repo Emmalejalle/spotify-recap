@@ -7,6 +7,8 @@ import { nf } from "@/lib/format";
 import { BOOSTER_SIZE, FOR_YOU_SLOTS, LAST_SLOT_ODDS, RARITY_LABELS, RARITY_ODDS } from "@/lib/tcg/booster";
 import { collectionStats, WELCOME_BOOSTERS, type OpenedCard } from "@/lib/tcg/collection";
 import { coverUrl, useCovers } from "@/lib/tcg/covers";
+import type { Catalog } from "@/lib/tcg/catalog";
+import type { Taste } from "@/lib/tcg/match";
 import { useTcg } from "@/lib/tcg/useTcg";
 import { TcgHeader } from "./TcgHeader";
 import { AlbumCard, RARITY_BG, RARITY_TEXT } from "./AlbumCard";
@@ -24,7 +26,8 @@ const DEAL_DELAY = [
 /** Lueur du dos des cartes épiques et légendaires : on devine qu'il y a quelque chose. */
 const TEASE_GLOW = ["", "", "shadow-[0_0_18px_2px_var(--color-epic)] animate-tease", "shadow-[0_0_22px_4px_var(--color-gold)] animate-tease"];
 const TEAR_MS = 1250;
-const FLIP_STEP_MS = 320;
+/** Cartes restantes empilées derrière celle qu'on regarde. */
+const STACK = ["translate-x-2 translate-y-2 rotate-3", "translate-x-4 translate-y-3 -rotate-2", "translate-x-5 translate-y-5 rotate-6"];
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -82,14 +85,28 @@ function Pack({ tearing, onOpen }: { tearing: boolean; onOpen: () => void }) {
 }
 
 /** Carte distribuée face cachée, qui se retourne en 3D. */
-function FlipCard({ card, k, flipped, onFlip, children }: { card: OpenedCard; k: number; flipped: boolean; onFlip: () => void; children: ReactNode }) {
+function FlipCard({
+  card,
+  k,
+  flipped,
+  onFlip,
+  onNext,
+  children,
+}: {
+  card: OpenedCard;
+  k: number;
+  flipped: boolean;
+  onFlip: () => void;
+  onNext?: () => void;
+  children: ReactNode;
+}) {
   return (
     <div className={`relative animate-deal perspective-[1200px] ${DEAL_DELAY[k]}`}>
       {flipped && card.rarity > 0 && (
         <span className={`pointer-events-none absolute -inset-3 animate-burst rounded-3xl blur-xl ${RARITY_BG[card.rarity]}`} aria-hidden />
       )}
       <div className={`relative transition-transform duration-700 transform-3d motion-reduce:transition-none ${flipped ? "rotate-y-180" : ""}`}>
-        <div className="h-full rotate-y-180 backface-hidden" aria-hidden={!flipped}>
+        <div className={`h-full rotate-y-180 backface-hidden ${flipped && onNext ? "cursor-pointer" : ""}`} aria-hidden={!flipped} onClick={flipped ? onNext : undefined}>
           {children}
         </div>
         <button
@@ -108,11 +125,29 @@ function FlipCard({ card, k, flipped, onFlip, children }: { card: OpenedCard; k:
   );
 }
 
+function BoosterCard({ card: c, catalog, taste }: { card: OpenedCard; catalog: Catalog; taste: Taste }) {
+  return (
+    <AlbumCard
+      album={catalog.albums[c.album]}
+      rarity={c.rarity}
+      lived={taste.lived.get(c.album)}
+      rank={c.album + 1}
+      footer={
+        <p className={`mt-0.5 text-[10px] font-bold ${c.isNew ? "text-accent" : "text-muted"}`}>
+          {c.isNew ? "Nouvelle !" : `Doublon → ✦ ${c.fragments}`}
+          {c.forYou && <span className="font-normal text-dim"> · pour toi</span>}
+        </p>
+      }
+    />
+  );
+}
+
 export function BoosterView() {
   const tcg = useTcg();
   const [opened, setOpened] = useState<OpenedCard[] | null>(null);
-  const [phase, setPhase] = useState<"sealed" | "tearing" | "dealt">("sealed");
-  const [flipped, setFlipped] = useState<boolean[]>([]);
+  const [phase, setPhase] = useState<"sealed" | "tearing" | "reveal" | "summary">("sealed");
+  const [current, setCurrent] = useState(0);
+  const [flipped, setFlipped] = useState(false);
   const timers = useRef<number[]>([]);
   const covers = useCovers();
 
@@ -132,7 +167,8 @@ export function BoosterView() {
       timers.current.forEach((t) => window.clearTimeout(t));
       timers.current = [];
       setOpened(cards);
-      setFlipped(cards.map(() => false));
+      setCurrent(0);
+      setFlipped(false);
       // Pochettes préchargées pendant l'animation du paquet, pour qu'elles soient prêtes au retournement.
       if (covers && tcg.catalog) for (const c of cards) new Image().src = coverUrl(tcg.catalog.albums[c.album].mbid);
       setPhase("sealed");
@@ -140,17 +176,17 @@ export function BoosterView() {
   };
   const tear = () => {
     setPhase("tearing");
-    later(() => setPhase("dealt"), TEAR_MS);
+    later(() => setPhase("reveal"), TEAR_MS);
   };
-  const flip = (k: number) => setFlipped((f) => f.map((x, j) => x || j === k));
-  const flipAll = () => {
+  const next = () => {
     if (!opened) return;
-    let n = 0;
-    opened.forEach((_, k) => {
-      if (!flipped[k]) later(() => flip(k), n++ * FLIP_STEP_MS);
-    });
+    if (current + 1 >= opened.length) setPhase("summary");
+    else {
+      setCurrent(current + 1);
+      setFlipped(false);
+    }
   };
-  const allRevealed = opened !== null && phase === "dealt" && flipped.every(Boolean);
+  const allRevealed = opened !== null && phase === "summary";
   const newCount = opened?.filter((c) => c.isNew).length ?? 0;
   const gained = opened?.reduce((sum, c) => sum + c.fragments, 0) ?? 0;
 
@@ -186,40 +222,53 @@ export function BoosterView() {
       </section>
 
       {opened && (
-        <section className="mt-6" aria-live="polite">
-          {phase !== "dealt" ? (
+        <section className="mt-6 overflow-x-clip" aria-live="polite">
+          {phase === "sealed" || phase === "tearing" ? (
             <Pack tearing={phase === "tearing"} onOpen={tear} />
+          ) : phase === "reveal" ? (
+            <div className="flex flex-col items-center gap-4 py-2">
+              <div className="flex items-center gap-4">
+                <p className="text-sm font-bold text-muted tabular-nums">
+                  Carte {current + 1} / {opened.length}
+                </p>
+                <button type="button" onClick={() => setPhase("summary")} className="text-[13px] font-bold text-dim hover:text-text hover:underline">
+                  Tout voir
+                </button>
+              </div>
+              <div className="relative w-60 sm:w-72">
+                {STACK.slice(0, opened.length - current - 1).map((cls, j) => (
+                  <div
+                    key={j}
+                    aria-hidden
+                    className={`absolute inset-0 rounded-xl border-[3px] border-accent-dark bg-linear-150 from-accent-dark to-bg ${cls}`}
+                  />
+                ))}
+                <FlipCard key={current} card={opened[current]} k={0} flipped={flipped} onFlip={() => setFlipped(true)} onNext={next}>
+                  <BoosterCard card={opened[current]} catalog={catalog} taste={taste} />
+                </FlipCard>
+              </div>
+              <button
+                type="button"
+                onClick={flipped ? next : () => setFlipped(true)}
+                className={`${btn} ${flipped ? "bg-accent text-on-accent" : "border border-text"}`}
+              >
+                {!flipped ? "Retourner" : current + 1 < opened.length ? "Carte suivante →" : "Voir tout le booster"}
+              </button>
+            </div>
           ) : (
             <>
-              <div className="mb-3 flex min-h-7 flex-wrap items-center gap-3">
+              <div className="mb-3 flex flex-wrap items-center gap-3">
                 <h2 className="text-xl font-extrabold">Ton booster</h2>
-                {allRevealed ? (
-                  <p className="text-[13px] text-muted">
-                    {newCount > 1 ? `${newCount} nouvelles cartes` : newCount === 1 ? "1 nouvelle carte" : "Aucune nouvelle carte"}
-                    {gained > 0 && ` · ✦ ${nf(gained)} fragments`}
-                  </p>
-                ) : (
-                  <button type="button" onClick={flipAll} className="text-[13px] font-bold text-muted hover:text-text hover:underline">
-                    Tout révéler
-                  </button>
-                )}
+                <p className="text-[13px] text-muted">
+                  {newCount > 1 ? `${newCount} nouvelles cartes` : newCount === 1 ? "1 nouvelle carte" : "Aucune nouvelle carte"}
+                  {gained > 0 && ` · ✦ ${nf(gained)} fragments`}
+                </p>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {opened.map((c, k) => (
-                  <FlipCard key={k} card={c} k={k} flipped={flipped[k]} onFlip={() => flip(k)}>
-                    <AlbumCard
-                      album={catalog.albums[c.album]}
-                      rarity={c.rarity}
-                      lived={taste.lived.get(c.album)}
-                      rank={c.album + 1}
-                      footer={
-                        <p className={`mt-0.5 text-[10px] font-bold ${c.isNew ? "text-accent" : "text-muted"}`}>
-                          {c.isNew ? "Nouvelle !" : `Doublon → ✦ ${c.fragments}`}
-                          {c.forYou && <span className="font-normal text-dim"> · pour toi</span>}
-                        </p>
-                      }
-                    />
-                  </FlipCard>
+                  <div key={k} className={`animate-pop ${DEAL_DELAY[k]}`}>
+                    <BoosterCard card={c} catalog={catalog} taste={taste} />
+                  </div>
                 ))}
               </div>
             </>
