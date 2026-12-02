@@ -1,5 +1,6 @@
 import { del, get, set } from "idb-keyval";
 import { DATASET_VERSION, type Dataset } from "@/lib/parse/types";
+import { resetCovers } from "@/lib/tcg/covers";
 import { clearTcg } from "@/lib/tcg/store";
 import { clearShareData } from "./friends";
 
@@ -19,4 +20,5 @@ export async function loadDataset(): Promise<Dataset | null> {
 /** Efface l'historique, mais aussi les cartes d'amis, préférences de partage et collection du TCG. */
 export async function clearDataset(): Promise<void> {
   await Promise.all([del(KEY), clearShareData(), clearTcg()]);
+  resetCovers();
 }

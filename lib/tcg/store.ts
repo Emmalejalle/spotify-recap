@@ -1,8 +1,9 @@
 import { del } from "idb-keyval";
 
-/** Clé IndexedDB de la collection du TCG (module sans dépendance, pour éviter les imports circulaires). */
+/** Clés IndexedDB du TCG (module sans dépendance, pour éviter les imports circulaires). */
 export const TCG_KEY = "spotify-recap:tcg";
+export const COVERS_KEY = "spotify-recap:tcg-covers";
 
 export async function clearTcg(): Promise<void> {
-  await del(TCG_KEY);
+  await Promise.all([del(TCG_KEY), del(COVERS_KEY)]);
 }

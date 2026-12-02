@@ -91,6 +91,13 @@
 
   --animate-holo: holo 3.5s linear infinite;
   --animate-pop: pop 0.45s ease-out both;
+  --animate-pack-float: pack-float 3s ease-in-out infinite;
+  --animate-pack-shake: pack-shake 0.5s ease-in-out both;
+  --animate-pack-tear: pack-tear 0.6s 0.45s ease-in both;
+  --animate-pack-drop: pack-drop 0.5s 0.75s ease-in both;
+  --animate-deal: deal 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-tease: tease 1.4s ease-in-out infinite;
+  --animate-burst: burst 0.7s ease-out both;
   --color-heat-1: var(--palette-heat-1);
   --color-heat-2: var(--palette-heat-2);
   --color-heat-3: var(--palette-heat-3);
@@ -188,9 +195,94 @@ body {
   }
 }
 
+/* Ouverture d'un booster : le paquet flotte, tremble, se déchire, puis les cartes sont distribuées. */
+@keyframes pack-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+@keyframes pack-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(-4deg) scale(1.03);
+  }
+  40% {
+    transform: rotate(4deg) scale(1.05);
+  }
+  60% {
+    transform: rotate(-3deg) scale(1.05);
+  }
+  80% {
+    transform: rotate(2deg) scale(1.04);
+  }
+}
+
+@keyframes pack-tear {
+  to {
+    transform: translate(40%, -160%) rotate(18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pack-drop {
+  to {
+    transform: translateY(60%) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(-120px) scale(0.6) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Carte encore face cachée mais rare : elle « vibre » pour faire monter le suspense. */
+@keyframes tease {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-4px) scale(1.02);
+  }
+}
+
+/* Éclat lumineux derrière une carte rare au moment où elle se retourne. */
+@keyframes burst {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-holo,
-  .animate-pop {
+  .animate-pop,
+  .animate-pack-float,
+  .animate-pack-shake,
+  .animate-pack-tear,
+  .animate-pack-drop,
+  .animate-deal,
+  .animate-tease,
+  .animate-burst {
     animation: none;
   }
 }

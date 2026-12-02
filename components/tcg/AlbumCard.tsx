@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useMemo, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { nf } from "@/lib/format";
 import { albumArt, type Shape } from "@/lib/tcg/art";
+import { coverUrl, useCovers } from "@/lib/tcg/covers";
 import { RARITY_LABELS, type Rarity } from "@/lib/tcg/booster";
 import type { CatalogAlbum } from "@/lib/tcg/catalog";
 import type { LivedAlbum } from "@/lib/tcg/match";
@@ -27,11 +28,11 @@ function ShapeEl({ s }: { s: Shape }) {
 }
 
 /** Visuel génératif seul (carré). Les couleurs viennent des données de l'album, d'où les attributs fill. */
-export function AlbumArt({ album, className = "" }: { album: CatalogAlbum; className?: string }) {
+function GeneratedArt({ album }: { album: CatalogAlbum }) {
   const id = useId();
   const art = useMemo(() => albumArt(album.mbid, album.color), [album.mbid, album.color]);
   return (
-    <svg viewBox="0 0 100 100" className={`block aspect-square w-full ${className}`} aria-hidden>
+    <svg viewBox="0 0 100 100" className="block aspect-square w-full" aria-hidden>
       <defs>
         <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={art.from} />
@@ -48,6 +49,36 @@ export function AlbumArt({ album, className = "" }: { album: CatalogAlbum; class
         ))}
       </g>
     </svg>
+  );
+}
+
+/**
+ * Visuel d'un album (carré) : la vraie pochette si la personne l'a activée, posée sur le visuel
+ * généré, qui reste affiché pendant le chargement et si la pochette n'existe pas.
+ */
+export function AlbumArt({ album, className = "" }: { album: CatalogAlbum; className?: string }) {
+  const covers = useCovers();
+  const [failed, setFailed] = useState<string | null>(null);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const showCover = covers && failed !== album.mbid;
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+      <GeneratedArt album={album} />
+      {showCover && (
+        // eslint-disable-next-line @next/next/no-img-element -- export statique, image externe facultative
+        <img
+          src={coverUrl(album.mbid)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          draggable={false}
+          onLoad={() => setLoadedFor(album.mbid)}
+          onError={() => setFailed(album.mbid)}
+          className={`absolute inset-0 size-full object-cover transition-opacity duration-300 ${loadedFor === album.mbid ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
+    </div>
   );
 }
 
