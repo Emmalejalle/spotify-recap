@@ -73,7 +73,8 @@ export function buildIndex(ds: Dataset): StatsIndex {
   const monthPlays = new Uint32Array(nMonths);
   for (let i = 0; i < n; i++) {
     monthMs[month[i]] += ds.ms[i];
-    if (isPlay(ds.ms[i])) monthPlays[month[i]]++;
+    // « Écoute » = titre ≥ 30 s (les épisodes comptent dans le temps, pas dans les écoutes).
+    if (ds.item[i] >= 0 && isPlay(ds.ms[i])) monthPlays[month[i]]++;
   }
   const years: number[] = [];
   const yearMs = new Map<number, number>();
