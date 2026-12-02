@@ -248,3 +248,35 @@ describe("cadeaux et échanges", () => {
     expect(s.sent).toHaveLength(1);
   });
 });
+
+describe("version Vécu", () => {
+  it("ne sort que pour tes albums, et seulement de temps en temps", async () => {
+    const { VECU_ODDS } = await import("@/lib/tcg/booster");
+    const lived = (i: number) => [i, { catalog: i, plays: 10, ms: 0, tracks: 1, firstDay: -1 }] as const;
+    const taste = { lived: new Map([lived(0), lived(2)]), forYou: new Map([[0, 50], [2, 20]]) };
+    const tables = buildTables(catalog, taste);
+    let livedPulls = 0;
+    let vecu = 0;
+    for (let n = 0; n < 2000; n++) {
+      for (const p of openBooster(tables, n)) {
+        if (p.vecu) expect([0, 2]).toContain(p.album);
+        if (p.album === 0 || p.album === 2) livedPulls++;
+        if (p.vecu) vecu++;
+      }
+    }
+    const rate = (vecu / livedPulls) * 100;
+    expect(rate).toBeGreaterThan(VECU_ODDS - 3);
+    expect(rate).toBeLessThan(VECU_ODDS + 3);
+  });
+
+  it("compte la première version Vécu comme nouvelle, et la perd avec la dernière carte de l'album", async () => {
+    const { hasVecu, removeCards, VECU_BIT } = await import("@/lib/tcg/collection");
+    const s = { ...newState(1), owned: { [mbid(1)]: 0b0011 | VECU_BIT } };
+    expect(hasVecu(s, mbid(1))).toBe(true);
+    expect(collectionStats(s)).toEqual({ albums: 1, cards: 2 });
+    const one = removeCards(s, [[mbid(1), 0]])!;
+    expect(hasVecu(one, mbid(1))).toBe(true);
+    expect(removeCards(one, [[mbid(1), 1]])!.owned).toEqual({});
+    expect(parseState({ v: 1, seed: 1, owned: { a: VECU_BIT | 4, b: VECU_BIT } }, 9).owned).toEqual({ a: VECU_BIT | 4 });
+  });
+});

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AppLink } from "@/components/ui/AppLink";
 import { Empty } from "@/components/ui/Section";
 import { nf } from "@/lib/format";
-import { BOOSTER_SIZE, FOR_YOU_SLOTS, LAST_SLOT_ODDS, RARITY_LABELS, RARITY_ODDS } from "@/lib/tcg/booster";
+import { BOOSTER_SIZE, FOR_YOU_SLOTS, LAST_SLOT_ODDS, RARITY_LABELS, RARITY_ODDS, VECU_ODDS } from "@/lib/tcg/booster";
 import { collectionStats, WELCOME_BOOSTERS, type OpenedCard } from "@/lib/tcg/collection";
 import { coverUrl } from "@/lib/tcg/covers";
 import type { Catalog } from "@/lib/tcg/catalog";
@@ -132,11 +132,11 @@ function BoosterCard({ card: c, catalog, taste }: { card: OpenedCard; catalog: C
     <AlbumCard
       album={catalog.albums[c.album]}
       rarity={c.rarity}
-      lived={taste.lived.get(c.album)}
+      lived={c.vecu ? taste.lived.get(c.album) : undefined}
       rank={c.album + 1}
       footer={
         <p className={`mt-0.5 text-[10px] font-bold ${c.isNew ? "text-accent" : "text-muted"}`}>
-          {c.isNew ? "Nouvelle !" : `Doublon → ✦ ${c.fragments}`}
+          {c.isNew ? (c.vecu ? "Nouvelle version Vécu !" : "Nouvelle !") : `Doublon → ✦ ${c.fragments}`}
           {c.forYou && <span className="font-normal text-dim"> · pour toi</span>}
         </p>
       }
@@ -325,6 +325,10 @@ export function BoosterView() {
               </span>
             ))}
             .
+          </p>
+          <p className="mt-1">
+            Un album que tu as écouté a <b className="text-accent">{pct(VECU_ODDS)}</b> de chances de sortir en version{" "}
+            <b className="text-accent">Vécu</b>, avec tes écoutes dessus. Elle ne se fabrique pas avec des fragments.
           </p>
           <p className="mt-1">
             {taste.forYou.size > 0

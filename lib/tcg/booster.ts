@@ -11,6 +11,9 @@ export const RARITY_LABELS = ["Commune", "Rare", "Épique", "Légendaire"] as co
 export const RARITY_ODDS = [70, 22, 6.5, 1.5] as const;
 export const LAST_SLOT_ODDS = [0, 75, 20, 5] as const;
 
+/** Chance (%) qu'un album de ton historique sorte en version « Vécu » (avec tes chiffres). */
+export const VECU_ODDS = 15;
+
 export const BOOSTER_SIZE = 5;
 /** Emplacements favorisant les albums de tes artistes. */
 export const FOR_YOU_SLOTS = 2;
@@ -21,6 +24,8 @@ export interface Pull {
   rarity: Rarity;
   /** Tiré dans un emplacement « pour toi ». */
   forYou: boolean;
+  /** Version « Vécu » : seulement pour un album de ton historique, et pas à chaque fois. */
+  vecu: boolean;
 }
 
 /** PRNG mulberry32 : rapide, reproductible. */
@@ -84,6 +89,8 @@ export function pick(t: WeightedTable, r: number): number {
 export interface Tables {
   discovery: WeightedTable;
   forYou: WeightedTable;
+  /** Albums de ton historique (peuvent sortir en version Vécu). */
+  lived: Set<number>;
 }
 
 /**
@@ -95,6 +102,7 @@ export function buildTables(catalog: Catalog, taste: Taste | null): Tables {
   return {
     discovery: weightedTable(catalog.albums.map((a) => [a.i, Math.sqrt(a.listens) + 1])),
     forYou: weightedTable(taste ? [...taste.forYou].map(([i, w]) => [i, Math.sqrt(w)]) : []),
+    lived: new Set(taste ? taste.lived.keys() : []),
   };
 }
 
@@ -122,7 +130,9 @@ export function openBooster(tables: Tables, seed: number): Pull[] {
     if (seen.has(album)) album = firstUnseen(tables.discovery, seen, r()) ?? album;
     seen.add(album);
     const odds = slot === BOOSTER_SIZE - 1 ? LAST_SLOT_ODDS : RARITY_ODDS;
-    pulls.push({ album, rarity: drawRarity(r(), odds), forYou: wantForYou });
+    const rarity = drawRarity(r(), odds);
+    const vecu = tables.lived.has(album) && r() * 100 < VECU_ODDS;
+    pulls.push({ album, rarity, forYou: wantForYou, vecu });
   }
   return pulls;
 }

@@ -7,7 +7,7 @@ import { Empty } from "@/components/ui/Section";
 import { nf, percent } from "@/lib/format";
 import { matchesAll, normalizeText, queryWords } from "@/lib/stats/history";
 import { RARITY_LABELS, type Rarity } from "@/lib/tcg/booster";
-import { bestRarity, collectionStats, CRAFT_COST } from "@/lib/tcg/collection";
+import { bestRarity, collectionStats, CRAFT_COST, hasVecu } from "@/lib/tcg/collection";
 import { useTcg } from "@/lib/tcg/useTcg";
 import { TcgHeader } from "./TcgHeader";
 import { AlbumCard } from "./AlbumCard";
@@ -54,7 +54,7 @@ export function CollectionView() {
     const owned = bestRarity(state, a.mbid) >= 0;
     if (filter === "owned" && !owned) return false;
     if (filter === "missing" && owned) return false;
-    if (filter === "lived" && !taste.lived.has(a.i)) return false;
+    if (filter === "lived" && !hasVecu(state, a.mbid)) return false;
     return !words.length || matchesAll(searchText[a.i], words);
   });
   // Rareté : légendaires d'abord, puis par popularité de l'album (ordre du catalogue).
@@ -64,7 +64,7 @@ export function CollectionView() {
   }
   if (sort === "artist") list.sort((x, y) => x.artist.localeCompare(y.artist, "fr") || x.year - y.year);
   if (sort === "year") list.sort((x, y) => y.year - x.year || x.i - y.i);
-  const livedOwned = [...taste.lived.keys()].filter((i) => bestRarity(state, catalog.albums[i].mbid) >= 0).length;
+  const livedOwned = [...taste.lived.keys()].filter((i) => hasVecu(state, catalog.albums[i].mbid)).length;
 
   return (
     <>
@@ -86,7 +86,7 @@ export function CollectionView() {
           <p className="text-2xl font-extrabold tabular-nums">
             {nf(livedOwned)} <span className="text-sm text-muted">/ {nf(taste.lived.size)}</span>
           </p>
-          <p className="text-xs text-muted">tes albums reconnus dans le catalogue</p>
+          <p className="text-xs text-muted">versions Vécu obtenues, sur tes albums du catalogue</p>
         </div>
         <div className="rounded-panel bg-card px-4 py-3">
           <p className="text-xs font-bold tracking-wider text-muted uppercase">Fragments</p>
@@ -130,7 +130,11 @@ export function CollectionView() {
 
       {list.length === 0 ? (
         <Empty>
-          {filter === "owned" ? "Aucune carte pour l’instant : ouvre ton premier booster !" : "Aucun album ne correspond."}
+          {filter === "owned"
+            ? "Aucune carte pour l’instant : ouvre ton premier booster !"
+            : filter === "lived"
+              ? "Aucune version Vécu pour l’instant : elles sortent de temps en temps sur les albums que tu as écoutés."
+              : "Aucun album ne correspond."}
         </Empty>
       ) : (
         <Paged key={`${filter}:${sort}:${q}`} total={list.length} first={48} step={96}>
@@ -146,7 +150,7 @@ export function CollectionView() {
                     album={a}
                     rarity={Math.max(0, best) as Rarity}
                     missing={best < 0}
-                    lived={taste.lived.get(a.i)}
+                    lived={hasVecu(state, a.mbid) ? taste.lived.get(a.i) : undefined}
                     rank={a.i + 1}
                     footer={
                       <div className="mt-1 flex flex-wrap gap-1">

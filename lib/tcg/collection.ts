@@ -17,7 +17,8 @@ export interface TcgState {
   /** Boosters quotidiens réclamés, et jour (depuis 1970) du dernier. */
   dailyClaims: number;
   lastDaily: number;
-  /** Raretés possédées par album, en bits (1 = commune, 2 = rare, 4 = épique, 8 = légendaire). */
+  /** Raretés possédées par album, en bits (1 = commune, 2 = rare, 4 = épique, 8 = légendaire),
+   *  plus 16 si la version « Vécu » de l'album a été obtenue. */
   owned: Record<string, number>;
   fragments: number;
   /** Boosters gagnés en complétant des séries, et séries déjà récompensées. */
@@ -61,6 +62,12 @@ export function claimDaily(s: TcgState, today: number): TcgState {
   return { ...s, dailyClaims: s.dailyClaims + 1, lastDaily: today };
 }
 
+export const VECU_BIT = 16;
+const RARITY_MASK = 15;
+
+/** Version « Vécu » obtenue pour cet album. */
+export const hasVecu = (s: TcgState, mbid: string) => ((s.owned[mbid] ?? 0) & VECU_BIT) !== 0;
+
 export const hasCard = (s: TcgState, mbid: string, rarity: Rarity) => ((s.owned[mbid] ?? 0) & (1 << rarity)) !== 0;
 
 /** Meilleure rareté possédée pour un album (-1 si aucune). */
@@ -85,9 +92,19 @@ export function openNext(
 ): { state: TcgState; cards: OpenedCard[] } | null {
   if (availableBoosters(s, badgeTiers) <= 0 || !catalog.albums.length) return null;
   const pulls = openBooster(tables, boosterSeed(s.seed, s.opened));
-  const added = addCards(s, pulls.map((p) => [catalog.albums[p.album].mbid, p.rarity] as GiftCard));
-  const cards = pulls.map((p, k): OpenedCard => ({ ...p, ...added.results[k] }));
-  return { state: { ...added.state, opened: s.opened + 1 }, cards };
+  const owned = { ...s.owned };
+  let fragments = s.fragments;
+  const cards = pulls.map((p): OpenedCard => {
+    const mbid = catalog.albums[p.album].mbid;
+    const bits = owned[mbid] ?? 0;
+    // Nouvelle si la rareté manque, ou si c'est la première version Vécu de l'album.
+    const isNew = !(bits & (1 << p.rarity)) || (p.vecu && !(bits & VECU_BIT));
+    owned[mbid] = bits | (1 << p.rarity) | (p.vecu ? VECU_BIT : 0);
+    if (isNew) return { ...p, isNew, fragments: 0 };
+    fragments += DUPLICATE_FRAGMENTS[p.rarity];
+    return { ...p, isNew, fragments: DUPLICATE_FRAGMENTS[p.rarity] };
+  });
+  return { state: { ...s, opened: s.opened + 1, owned, fragments }, cards };
 }
 
 /** Fabrique une carte précise avec des fragments (liste de souhaits). */
@@ -105,7 +122,7 @@ export function collectionStats(s: TcgState): { albums: number; cards: number } 
   let albums = 0;
   let cards = 0;
   for (const bits of Object.values(s.owned)) {
-    if (!bits) continue;
+    if (!(bits & RARITY_MASK)) continue;
     albums++;
     for (let k = 0; k < 4; k++) if (bits & (1 << k)) cards++;
   }
@@ -119,7 +136,7 @@ export function parseState(raw: unknown, fallbackSeed: number): TcgState {
     return newState(fallbackSeed);
   }
   const owned: Record<string, number> = {};
-  for (const [k, v] of Object.entries(r.owned)) if (typeof v === "number" && v > 0 && v < 16) owned[k] = v;
+  for (const [k, v] of Object.entries(r.owned)) if (typeof v === "number" && Number.isInteger(v) && v > 0 && v < 32 && v & RARITY_MASK) owned[k] = v;
   const n = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0);
   return {
     v: 1,
@@ -168,7 +185,8 @@ export function removeCards(s: TcgState, cards: GiftCard[]): TcgState | null {
   for (const [mbid, r] of cards) {
     const bits = owned[mbid] ?? 0;
     if (!(bits & (1 << r))) return null;
-    if (bits === 1 << r) delete owned[mbid];
+    // Plus aucune carte de l'album : la version Vécu part avec la dernière.
+    if ((bits & RARITY_MASK) === 1 << r) delete owned[mbid];
     else owned[mbid] = bits & ~(1 << r);
   }
   return { ...s, owned };

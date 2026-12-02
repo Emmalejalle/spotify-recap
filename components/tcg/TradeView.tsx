@@ -131,7 +131,6 @@ function Receive({ code, tcg, catalog, state, pseudo }: { code: string; tcg: Tcg
               key={`${card[0]}:${card[1]}`}
               album={catalog.byMbid.get(card[0])!}
               rarity={card[1]}
-              lived={tcg.taste?.lived.get(catalog.byMbid.get(card[0])!.i)}
               footer={
                 isNew !== undefined && (
                   <p className={`mt-0.5 text-[10px] font-bold ${isNew ? "text-accent" : "text-muted"}`}>
